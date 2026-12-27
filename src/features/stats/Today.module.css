@@ -1,0 +1,207 @@
+.today {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 20px 40px;
+  align-items: center;
+  margin-top: -52px;
+  padding: 18px 22px;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.goal {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+
+.ring circle {
+  fill: none;
+  stroke: var(--sunken);
+  stroke-width: 7;
+}
+
+.ring circle:last-child {
+  stroke: var(--focus);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 900ms var(--ease);
+}
+
+.ring circle[data-full='true'] {
+  stroke: var(--rest);
+}
+
+.ring circle[data-empty='true'] {
+  stroke: none;
+}
+
+.ring span {
+  font-size: var(--type-s);
+  font-weight: 680;
+  letter-spacing: -0.02em;
+}
+
+.goal p {
+  color: var(--muted);
+  font-size: var(--type-xs);
+  white-space: nowrap;
+}
+
+.goal strong {
+  display: block;
+  color: var(--ink);
+  font-size: var(--type-l);
+  font-weight: 660;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.day {
+  min-width: 0;
+}
+
+.line {
+  position: relative;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--sunken) var(--now), color-mix(in oklab, var(--sunken) 46%, transparent) var(--now));
+}
+
+.block {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  min-width: 5px;
+  border-radius: 5px;
+  background: var(--focus);
+}
+
+.tick {
+  position: absolute;
+  bottom: -4px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--rest);
+  box-shadow: 0 0 0 2.5px var(--surface);
+}
+
+/* Die Sonne steht auf dem Streifen dort, wo der Tag gerade ist. */
+.now {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: var(--now);
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.now::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.hours {
+  position: relative;
+  height: 18px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: var(--type-xs);
+  line-height: 18px;
+}
+
+.hours span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.hours span:first-child {
+  transform: none;
+}
+
+.hours span:last-child {
+  transform: translateX(-100%);
+}
+
+.facts {
+  display: flex;
+  gap: 28px;
+}
+
+.facts div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: var(--type-xs);
+  white-space: nowrap;
+}
+
+.facts dd {
+  font-size: var(--type-l);
+  font-weight: 660;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+@media (max-width: 1039px) {
+  .today {
+    grid-template-columns: 1fr auto;
+  }
+
+  .day {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 559px) {
+  .today {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .day {
+    grid-row: auto;
+  }
+
+  .facts {
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 1040px) {
+  .today {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-inline: 24px 30px;
+  }
+}

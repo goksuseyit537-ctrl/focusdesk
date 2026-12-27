@@ -2,6 +2,6 @@
   padding: 14px 18px;
   border-radius: var(--radius-m);
   background: var(--focus);
-  color: var(--on-fill);
+  color: var(--on-focus);
   font-weight: 560;
 }

@@ -1,0 +1,115 @@
+.list {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 24px 26px 14px;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 6px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 72px;
+  background: var(--surface);
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  padding-block: 13px;
+  font-size: var(--type-m);
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.text p {
+  padding-left: 40px;
+  letter-spacing: 0;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  margin-right: -12px;
+}
+
+.play svg {
+  fill: currentColor;
+}
+
+/* Aufgeklappt bekommen die Knöpfe eine eigene Zeile, damit der Titel seine Breite behält. */
+.row:has([data-open='true']) {
+  flex-wrap: wrap;
+}
+
+.row:has([data-open='true']) .text {
+  flex-basis: 100%;
+  padding-bottom: 0;
+}
+
+.row:has([data-open='true']) .actions {
+  flex-basis: 100%;
+  justify-content: flex-end;
+}
+
+@media (hover: hover) {
+  .play {
+    opacity: 0;
+  }
+
+  .row:is(:hover, :focus-within) .play {
+    opacity: 1;
+  }
+}
+
+.empty {
+  padding: 18px 0 26px;
+  color: var(--muted);
+}
+
+.editing {
+  padding-block: 10px;
+}
+
+.editing form {
+  box-shadow: none;
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--type-xs);
+}
+
+.sort select {
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .list {
+    padding: 20px 18px 10px;
+  }
+}

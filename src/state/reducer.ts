@@ -1,11 +1,12 @@
 import { toDateKey } from '../lib/date'
-import { MAX_TITLE_LENGTH, ROUNDS_PER_CYCLE, idleTimer } from './defaults'
+import { MAX_PLANNED_ROUNDS, MAX_TITLE_LENGTH, ROUNDS_PER_CYCLE, idleTimer } from './defaults'
 import type { AppData, DateKey, FocusSession, Priority, Settings, Task, TimerMode } from './types'
 
 export interface TaskInput {
   title: string
   priority: Priority
   due: DateKey | null
+  rounds: number
 }
 
 export type Action =
@@ -16,9 +17,11 @@ export type Action =
   | { type: 'task/remove'; id: string }
   | { type: 'task/restore'; task: Task; index: number }
   | { type: 'timer/start'; now: number; sessionId: string }
+  | { type: 'timer/focus'; taskId: string; now: number; sessionId: string }
   | { type: 'timer/pause'; now: number }
   | { type: 'timer/reset' }
   | { type: 'timer/mode'; mode: TimerMode }
+  | { type: 'timer/skip' }
   | { type: 'timer/task'; taskId: string | null }
   | { type: 'timer/finish'; now: number }
   | { type: 'note/set'; date: DateKey; text: string }
@@ -28,6 +31,7 @@ export type Action =
 const cleanInput = (input: TaskInput): TaskInput => ({
   ...input,
   title: input.title.trim().replace(/\s+/g, ' ').slice(0, MAX_TITLE_LENGTH),
+  rounds: Math.min(MAX_PLANNED_ROUNDS, Math.max(0, Math.floor(input.rounds))),
 })
 
 const updateTask = (data: AppData, id: string, change: (task: Task) => Task): AppData => ({
@@ -91,6 +95,14 @@ export function reducer(data: AppData, action: Action): AppData {
       }
     }
 
+    case 'timer/focus': {
+      // Läuft schon eine Fokusrunde, wechselt nur die Aufgabe. Eine Pause wird abgebrochen.
+      const isFocus = data.timer.mode === 'focus'
+      const ready = isFocus ? data : reducer(data, { type: 'timer/mode', mode: 'focus' })
+      const withTask = reducer(ready, { type: 'timer/task', taskId: action.taskId })
+      return reducer(withTask, { type: 'timer/start', now: action.now, sessionId: action.sessionId })
+    }
+
     case 'timer/pause': {
       const { timer } = data
       if (timer.status !== 'running' || timer.endsAt === null) return data
@@ -106,6 +118,10 @@ export function reducer(data: AppData, action: Action): AppData {
       const round = action.mode === 'focus' && data.timer.round >= ROUNDS_PER_CYCLE ? 0 : data.timer.round
       return { ...data, timer: idleTimer(action.mode, data.settings, round, data.timer.taskId) }
     }
+
+    case 'timer/skip':
+      // Eine abgebrochene Fokusrunde zählt nicht, die Pause bekommt man trotzdem.
+      return reducer(data, { type: 'timer/mode', mode: data.timer.mode === 'focus' ? 'short' : 'focus' })
 
     case 'timer/task':
       return { ...data, timer: { ...data.timer, taskId: action.taskId } }

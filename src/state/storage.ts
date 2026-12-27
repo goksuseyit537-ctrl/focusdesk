@@ -1,5 +1,13 @@
 import { isDateKey } from '../lib/date'
-import { DEFAULT_SETTINGS, MAX_TITLE_LENGTH, MINUTE_LIMITS, ROUNDS_PER_CYCLE, emptyData, idleTimer } from './defaults'
+import {
+  DEFAULT_SETTINGS,
+  MAX_PLANNED_ROUNDS,
+  MAX_TITLE_LENGTH,
+  MINUTE_LIMITS,
+  ROUNDS_PER_CYCLE,
+  emptyData,
+  idleTimer,
+} from './defaults'
 import type { AppData, Completion, FocusSession, Settings, Task, TimerState } from './types'
 
 export const STORAGE_KEY = 'focusdesk:v1'
@@ -29,6 +37,7 @@ function readTasks(value: unknown): Task[] {
       title: raw.title.slice(0, MAX_TITLE_LENGTH),
       priority: oneOf(raw.priority, ['high', 'medium', 'low'], 'medium'),
       due: isDateKey(raw.due) ? raw.due : null,
+      rounds: isTime(raw.rounds) ? Math.min(MAX_PLANNED_ROUNDS, Math.floor(raw.rounds)) : 0,
       pinned: raw.pinned === true,
       createdAt: isTime(raw.createdAt) ? raw.createdAt : 0,
       completedAt: isTime(raw.completedAt) ? raw.completedAt : null,
@@ -72,6 +81,13 @@ function readSettings(value: unknown): Settings {
     longBreakMinutes: clampMinutes('longBreakMinutes', raw.longBreakMinutes),
     dailyGoalMinutes: clampMinutes('dailyGoalMinutes', raw.dailyGoalMinutes),
     sound: raw.sound !== false,
+    sky: oneOf(raw.sky, ['auto', 'morning', 'day', 'evening', 'night'], 'auto'),
+    autoStart: raw.autoStart === true,
+    shortcuts: raw.shortcuts !== false,
+    ambient: oneOf(raw.ambient, ['off', 'rain', 'waves', 'noise'], 'off'),
+    ambientVolume: isTime(raw.ambientVolume)
+      ? Math.min(100, Math.round(raw.ambientVolume))
+      : DEFAULT_SETTINGS.ambientVolume,
   }
 }
 

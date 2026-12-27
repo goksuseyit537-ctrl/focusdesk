@@ -1,16 +1,23 @@
 import { useState } from 'react'
 import styles from './App.module.css'
 import { ToastProvider } from './components/ToastProvider'
+import { CommandPalette } from './features/commands/CommandPalette'
+import { useShortcuts, type Overlay } from './features/commands/useShortcuts'
+import { FocusMode } from './features/focus/FocusMode'
 import { DailyNotes } from './features/notes/DailyNotes'
+import { LandDefinition } from './features/scene/Stage'
 import { SettingsDialog } from './features/settings/SettingsDialog'
 import { useTheme } from './features/settings/useTheme'
+import { Footer } from './features/shell/Footer'
+import { Hero } from './features/shell/Hero'
 import { SaveWarning } from './features/shell/SaveWarning'
 import { TopBar } from './features/shell/TopBar'
-import { Welcome } from './features/shell/Welcome'
-import { Progress } from './features/stats/Progress'
-import { TaskBoard } from './features/tasks/TaskBoard'
-import { Timer } from './features/timer/Timer'
-import { useTimerEngine } from './features/timer/useTimerEngine'
+import { Review } from './features/stats/Review'
+import { Today } from './features/stats/Today'
+import { TaskList } from './features/tasks/TaskList'
+import { TopThree } from './features/tasks/TopThree'
+import { useAmbient } from './features/timer/useAmbient'
+import { useTimerEngine, useTimerTitle } from './features/timer/useTimerEngine'
 
 export function App() {
   return (
@@ -21,26 +28,42 @@ export function App() {
 }
 
 function Desk() {
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [overlay, setOverlay] = useState<Overlay | null>(null)
   useTheme()
   useTimerEngine()
+  useAmbient()
+  useShortcuts(overlay, setOverlay)
+  // Ein Befehl darf den nächsten Dialog öffnen, bevor der alte sein Schließen meldet.
+  const close = (closing: Overlay) => () => setOverlay((open) => (open === closing ? null : open))
 
   return (
-    <div className={styles.page}>
-      <TopBar onOpenSettings={() => setSettingsOpen(true)} />
-      <SaveWarning />
+    <>
+      <TabTitle />
+      <LandDefinition />
+      <TopBar onOpenCommands={() => setOverlay('commands')} onOpenSettings={() => setOverlay('settings')} />
       <main>
-        <Welcome />
-        <div className={styles.columns}>
-          <TaskBoard />
-          <div className={styles.side}>
-            <Timer />
+        <Hero onEnlarge={() => setOverlay('focus')} onOpenSettings={() => setOverlay('settings')} />
+        <div className={styles.page}>
+          <Today />
+          <SaveWarning />
+          <TopThree />
+          <div className={styles.columns}>
+            <TaskList />
             <DailyNotes />
           </div>
+          <Review />
         </div>
-        <Progress />
       </main>
-      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
-    </div>
+      <Footer />
+      {overlay === 'settings' && <SettingsDialog onClose={close('settings')} />}
+      {overlay === 'commands' && <CommandPalette onClose={close('commands')} onOpen={setOverlay} />}
+      {overlay === 'focus' && <FocusMode onClose={close('focus')} />}
+    </>
   )
+}
+
+/** Eigener Baustein, damit der Takt der Uhr nicht die ganze Seite neu zeichnet. */
+function TabTitle() {
+  useTimerTitle()
+  return null
 }

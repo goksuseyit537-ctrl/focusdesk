@@ -3,7 +3,7 @@ import { emptyData } from './defaults'
 import { STORAGE_KEY, loadData, parseJson } from './storage'
 import { createStore } from './store'
 
-const addTask = { type: 'task/add', id: 'a', now: 1, input: { title: 'Test', priority: 'low', due: null } } as const
+const addTask = { type: 'task/add', id: 'a', now: 1, input: { title: 'Test', priority: 'low', due: null, rounds: 0 } } as const
 
 describe('Speichern und Laden', () => {
   it('schreibt jede Änderung sofort und liest sie wieder', () => {
@@ -15,17 +15,25 @@ describe('Speichern und Laden', () => {
     const data = parseJson(
       JSON.stringify({
         version: 1,
-        tasks: [{ id: 'a', title: 'Gut', priority: 'egal', due: '2026-02-31' }, { id: 'b' }, null, 'x'],
+        tasks: [{ id: 'a', title: 'Gut', priority: 'egal', due: '2026-02-31', rounds: 99 }, { id: 'b' }, null, 'x'],
         notes: { '2026-01-01': 'ok', unsinn: 'weg', '2026-01-02': 5 },
-        settings: { focusMinutes: 9999, shortBreakMinutes: 'x', theme: 'pink' },
+        settings: { focusMinutes: 9999, shortBreakMinutes: 'x', theme: 'pink', sky: 'grün', ambientVolume: 400 },
         timer: { mode: 'focus', status: 'running', durationMs: -1 },
       }),
     )
     expect(data?.tasks).toEqual([
-      { id: 'a', title: 'Gut', priority: 'medium', due: null, pinned: false, createdAt: 0, completedAt: null },
+      { id: 'a', title: 'Gut', priority: 'medium', due: null, rounds: 8, pinned: false, createdAt: 0, completedAt: null },
     ])
     expect(data?.notes).toEqual({ '2026-01-01': 'ok' })
-    expect(data?.settings).toMatchObject({ focusMinutes: 120, shortBreakMinutes: 5, theme: 'system' })
+    expect(data?.settings).toMatchObject({
+      focusMinutes: 120,
+      shortBreakMinutes: 5,
+      theme: 'system',
+      sky: 'auto',
+      ambient: 'off',
+      ambientVolume: 100,
+      shortcuts: true,
+    })
     expect(data?.timer.status).toBe('idle')
   })
 

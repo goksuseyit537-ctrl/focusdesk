@@ -4,12 +4,18 @@ export type DateKey = string
 export type Priority = 'high' | 'medium' | 'low'
 export type TaskSort = 'priority' | 'due' | 'newest'
 export type ThemeSetting = 'system' | 'light' | 'dark'
+/** Stimmung der Landschaft. "auto" folgt der Uhrzeit. */
+export type Sky = 'auto' | 'morning' | 'day' | 'evening' | 'night'
+/** Klang im Hintergrund, solange eine Fokusrunde läuft. */
+export type Ambient = 'off' | 'rain' | 'waves' | 'noise'
 
 export interface Task {
   id: string
   title: string
   priority: Priority
   due: DateKey | null
+  /** Geplante Fokusrunden. 0 heißt: nicht geschätzt. */
+  rounds: number
   /** Vom Nutzer fest unter die drei wichtigsten gesetzt. */
   pinned: boolean
   createdAt: number
@@ -55,6 +61,14 @@ export interface Settings {
   longBreakMinutes: number
   dailyGoalMinutes: number
   sound: boolean
+  sky: Sky
+  /** Pausen und Runden beginnen von selbst. */
+  autoStart: boolean
+  /** Tasten ohne Strg, zum Beispiel Leertaste für Start. */
+  shortcuts: boolean
+  ambient: Ambient
+  /** 0 bis 100. */
+  ambientVolume: number
 }
 
 export interface AppData {

@@ -1,35 +1,20 @@
 .page {
-  --gutter: clamp(16px, 4vw, 48px);
-
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
   max-width: 1320px;
   margin-inline: auto;
-  padding: 0 var(--gutter) 64px;
+  padding-inline: var(--gutter);
 }
 
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 40px;
+  gap: 16px;
 }
 
-.side {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 40px;
-}
-
-/* Auf dem Tablet stehen Timer und Notizen nebeneinander unter den Aufgaben. */
-@media (min-width: 720px) and (max-width: 1039px) {
-  .side {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 28px;
-  }
-}
-
-@media (min-width: 1040px) {
+@media (min-width: 900px) {
   .columns {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 56px;
   }
 }

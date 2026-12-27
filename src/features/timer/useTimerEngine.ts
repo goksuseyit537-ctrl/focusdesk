@@ -1,8 +1,11 @@
 import { useEffect } from 'react'
 import { useToast } from '../../components/toast'
-import { playChime } from '../../lib/chime'
+import { playChime } from '../../lib/audio'
+import { createId } from '../../lib/id'
+import { notify } from '../../lib/notify'
 import { useAppData, useStore } from '../../state/context'
 import { MODE_LABEL } from './modes'
+import { useTimer } from './useTimer'
 
 /** Browser drosseln Tabs im Hintergrund auf einen Takt pro Minute. Älteres wird nicht mehr laut gemeldet. */
 const LATE_MS = 90_000
@@ -26,17 +29,20 @@ export function useTimerEngine(): void {
       toast({ text })
       if (now - endsAt > LATE_MS) return
       if (settings.sound) playChime()
-      if (document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        try {
-          new Notification(`FocusDesk: ${MODE_LABEL[timer.mode]}`, { body: text })
-        } catch {
-          // Chrome auf Android erlaubt das nur über einen Service Worker. Der Hinweis in der Seite reicht dann.
-        }
-      }
+      if (document.hidden) notify(`FocusDesk: ${MODE_LABEL[timer.mode]}`, text)
+      if (settings.autoStart) store.dispatch({ type: 'timer/start', now, sessionId: createId() })
     }
 
     check()
     const interval = setInterval(check, 500)
     return () => clearInterval(interval)
   }, [status, endsAt, store, toast])
+}
+
+/** Restzeit im Titel des Tabs. */
+export function useTimerTitle(): void {
+  const { timer, text } = useTimer()
+  useEffect(() => {
+    document.title = timer.status === 'idle' ? 'FocusDesk' : `${text} ${MODE_LABEL[timer.mode]} · FocusDesk`
+  }, [text, timer.mode, timer.status])
 }

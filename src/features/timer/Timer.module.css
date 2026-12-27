@@ -1,84 +1,97 @@
 .timer {
-  --fill: var(--focus);
-
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  justify-items: center;
+  align-content: end;
   min-width: 0;
-  padding: 16px;
-  border-radius: var(--radius-l);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  scroll-margin-top: 88px;
+  padding-bottom: 76px;
+  scroll-margin-top: 80px;
 }
 
-.timer[data-mode='short'],
-.timer[data-mode='long'] {
-  --fill: var(--rest);
-}
-
-.vessel {
-  position: relative;
-  display: grid;
-  height: clamp(200px, 22vw, 270px);
-  overflow: hidden;
-  border-radius: var(--radius-m);
-  background: var(--sunken);
-  container-type: inline-size;
-}
-
-.fill {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  background: var(--fill);
-  color: var(--on-fill);
-  clip-path: inset(var(--gone) 0 0);
-  transition: clip-path 250ms linear, background-color 250ms;
+.clock {
+  width: 100%;
+  margin-block: 6px 22px;
+  text-align: center;
 }
 
 .digits {
   display: flex;
-  align-items: center;
   justify-content: center;
-  font-size: min(32cqi, 168px);
-  font-weight: 640;
+  font-size: var(--digits);
+  font-weight: 620;
+  font-stretch: 104%;
   letter-spacing: 0;
-  line-height: 1;
+  line-height: 0.86;
+}
+
+.digits[data-long='true'] {
+  font-size: calc(var(--digits) * 0.82);
 }
 
 .digits span {
-  width: 0.6em;
-  text-align: center;
+  width: 0.605em;
 }
 
 .digits span[data-colon='true'] {
-  width: 0.28em;
-  translate: 0 -0.06em;
+  width: 0.27em;
+  translate: 0 -0.07em;
+}
+
+.current {
+  overflow: hidden;
+  max-width: min(100%, 640px);
+  margin: 18px auto 0;
+  font-size: var(--type-l);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 28px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.end {
+  margin-top: 10px;
+  font-size: var(--type-s);
+  font-weight: 540;
 }
 
 .controls {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, 48px) auto 48px 48px;
+  align-items: center;
   gap: 8px;
 }
 
 .toggle {
   display: flex;
-  flex: 1;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 58px;
-  border-radius: var(--radius-m);
-  background: var(--ink);
-  color: var(--ground);
+  min-width: 148px;
+  min-height: 60px;
+  padding: 0 26px;
+  border-radius: 20px;
+  background: var(--focus);
+  color: var(--on-focus);
+  box-shadow: 0 16px 28px -16px color-mix(in oklab, var(--focus) 70%, #000);
   font-size: 18px;
   font-weight: 640;
-  transition: background-color 150ms;
+  letter-spacing: -0.01em;
+  transition: background-color 250ms, scale 150ms var(--ease);
 }
 
 .toggle:hover {
-  background: color-mix(in srgb, var(--ink) 86%, var(--ground));
+  background: color-mix(in oklab, var(--focus) 90%, var(--ink));
+}
+
+.toggle:active {
+  scale: 0.97;
+}
+
+.toggle[data-rest='true'] {
+  background: var(--rest);
+  color: var(--on-rest);
+  box-shadow: 0 16px 28px -16px color-mix(in oklab, var(--rest) 70%, #000);
 }
 
 .toggle svg {
@@ -87,74 +100,91 @@
   fill: currentColor;
 }
 
-.controls .reset {
-  width: 58px;
-  height: 58px;
-  border-radius: var(--radius-m);
+.controls .round {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
   background: var(--sunken);
+  color: var(--ink);
+  backdrop-filter: blur(18px) saturate(1.4);
 }
 
-.foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px 18px;
-  padding-inline: 6px;
-  color: var(--muted);
-  font-size: 15px;
+.controls .round:disabled {
+  opacity: 1;
+  color: color-mix(in oklab, var(--ink) 38%, transparent);
 }
 
 .task {
   display: flex;
-  flex: 1 1 200px;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  max-width: min(100%, 460px);
   min-width: 0;
-}
-
-.task select {
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: var(--radius-s);
-  background: none;
+  margin-top: 14px;
   color: var(--ink);
-  font-weight: 560;
-  text-overflow: ellipsis;
-  cursor: pointer;
+  font-size: var(--type-s);
 }
 
-.task select:hover {
-  background: var(--hover);
+.task > span:first-child {
+  opacity: 0.78;
 }
 
-.task option {
-  background: var(--surface);
+/* In der Fokusansicht treten die Knöpfe zurück, wenn niemand sie braucht. */
+.timer[data-full='true'] {
+  padding-bottom: calc(var(--waterline) + 18px);
 }
 
-.rounds {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 32px;
-  white-space: nowrap;
+.timer[data-full='true'] .controls {
+  opacity: var(--controls, 1);
+  transition: opacity 700ms;
 }
 
-.dots {
-  display: flex;
-  gap: 5px;
+/* Im schmalen Fenster braucht der Bogen den Platz über der Uhr, die Auswahl rückt darunter. */
+@media (max-width: 1239px) {
+  .timer:not([data-full='true']) {
+    gap: 12px;
+  }
+
+  .timer:not([data-full='true']) .clock {
+    order: -1;
+    margin-block: calc(var(--r) * 0.94 + var(--disc-size) / 2 - var(--digits) * 0.86 + 6px) 0;
+  }
+
+  .task {
+    margin-top: 0;
+  }
 }
 
-.dots i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--sunken);
+@media (max-width: 559px) {
+  .controls {
+    grid-template-columns: repeat(2, 46px) auto 46px 46px;
+    gap: 7px;
+  }
+
+  .toggle {
+    min-width: 128px;
+    padding-inline: 20px;
+  }
 }
 
-.dots i[data-full='true'] {
-  background: var(--focus);
+@media (max-width: 374px) {
+  .controls {
+    grid-template-columns: repeat(2, 42px) auto 42px 42px;
+    gap: 4px;
+  }
+
+  .controls :is(.round, div > button) {
+    width: 42px;
+  }
+
+  .toggle {
+    min-width: 104px;
+    padding-inline: 14px;
+  }
+}
+
+@media (max-height: 560px) {
+  .timer[data-full='true'] .current {
+    display: none;
+  }
 }

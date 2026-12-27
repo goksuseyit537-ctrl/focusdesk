@@ -1,44 +1,67 @@
 # FocusDesk
 
-Aufgaben, Fokus-Timer und Tagesnotizen auf einer Seite. FocusDesk läuft im Browser, braucht kein Konto und speichert alles nur auf deinem Gerät.
+Aufgaben, Fokus-Timer und Tagesnotizen auf einer Seite. Während du arbeitest, zieht die Sonne einmal über den Himmel: Geht sie unter, ist die Runde geschafft. FocusDesk läuft im Browser, braucht kein Konto und speichert alles nur auf deinem Gerät.
 
 **[FocusDesk öffnen](https://goksuseyit537-ctrl.github.io/focusdesk/)** · [Code auf GitHub](https://github.com/goksuseyit537-ctrl/focusdesk)
 
 [![Prüfen und veröffentlichen](https://github.com/goksuseyit537-ctrl/focusdesk/actions/workflows/deploy.yml/badge.svg)](https://github.com/goksuseyit537-ctrl/focusdesk/actions/workflows/deploy.yml)
 
-![FocusDesk am Computer, helles Design, mit Beispieldaten](docs/desktop.png)
-
-<img src="docs/handy.png" width="300" alt="FocusDesk am Handy, dunkles Design, mit Beispieldaten">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dunkel.webp">
+  <img src="docs/hell.webp" alt="FocusDesk am Computer mit Beispieldaten: Begrüßung, Timer über einer Berglandschaft, Tagesverlauf und die drei wichtigsten Aufgaben">
+</picture>
 
 ## Funktionen
 
-- **Begrüßung und Datum**, auf Wunsch mit deinem Namen
-- **Aufgaben** anlegen, bearbeiten, abhaken und löschen, mit Priorität und Fälligkeit. Abhaken und Löschen lassen sich rückgängig machen.
-- **Sortieren** nach Priorität, Fälligkeit oder Alter
-- **Die drei wichtigsten Aufgaben** stehen groß oben. FocusDesk wählt sie nach Priorität und Fälligkeit, mit der Nadel legst du sie selbst fest.
-- **Pomodoro-Timer** mit Start, Pause und Zurücksetzen. Nach vier Runden kommt die lange Pause. Die Zeit läuft weiter, wenn du die Seite neu lädst.
-- **Tagesnotizen**, die beim Tippen gespeichert werden. Mit den Pfeilen blätterst du zu früheren Tagen.
-- **Fortschritt**: Fokusminuten gegen dein Tagesziel, erledigte Aufgaben, Serie und die letzten sieben Tage
-- **Helles und dunkles Design**, von selbst passend zum Gerät oder fest eingestellt
-- **Sicherung** als Datei speichern und wieder laden, auch auf einem anderen Gerät
+**Aufgaben**
+- Anlegen, bearbeiten, abhaken und löschen. Abhaken und Löschen lassen sich rückgängig machen.
+- Die Eingabe versteht Text: `Angebot schreiben bis Freitag !hoch 2 Runden` setzt Fälligkeit, Priorität und geplante Fokusrunden.
+- Die drei wichtigsten stehen groß oben. FocusDesk wählt sie nach Priorität und Fälligkeit, mit der Nadel legst du sie selbst fest.
+- Der Rest lässt sich nach Priorität, Fälligkeit oder Alter sortieren.
+
+**Fokus-Timer**
+- Start, Pause, Zurücksetzen und Überspringen. Nach vier Runden kommt die lange Pause. Alle Zeiten sind einstellbar.
+- Die Zeit läuft weiter, wenn du die Seite neu lädst.
+- Du startest ihn direkt an einer Aufgabe und siehst, wie viele Runden sie schon gekostet hat.
+- Die Fokusansicht zeigt nur Uhr und Himmel und hält den Bildschirm wach.
+- Auf Wunsch laufen dazu Regen, Wellen oder Rauschen.
+
+**Notizen und Rückblick**
+- Tagesnotizen speichern sich beim Tippen. Über die Wochenleiste kommst du zu früheren Tagen.
+- Der Tagesverlauf zeigt, wann du heute fokussiert warst.
+- Tagesziel, Serie, die letzten sieben Tage und das ganze Jahr auf einen Blick, dazu dein stärkster Wochentag und deine beste Zeit.
+
+**Und sonst**
+- Helles und dunkles Design. Die Landschaft wechselt mit der Uhrzeit oder bleibt, wie du sie magst.
+- Suche mit `Strg K` für Aufgaben und Befehle, dazu Tastenkürzel: Leertaste, `N`, `F` und `D`.
+- Läuft nach dem ersten Besuch auch ohne Netz und lässt sich wie eine App installieren.
+- Sicherung als Datei speichern und auf einem anderen Gerät wieder laden.
+
+![Die Fokusansicht bei Nacht: große Uhr über einem See, der Mond wandert auf seinem Bogen](docs/fokusansicht.webp)
+
+![Rückblick mit Wochendiagramm und Jahresübersicht, mit Beispieldaten](docs/rueckblick.webp)
+
+<img src="docs/handy.webp" width="760" alt="FocusDesk am Handy: morgens, abends und in der Fokusansicht">
 
 ## Gut zu wissen
 
 - Die Daten liegen im `localStorage` des Browsers. Wer die Browserdaten löscht, löscht auch FocusDesk. Es gibt keinen Abgleich zwischen Geräten, dafür ist die Sicherung da.
-- Der Ton am Ende einer Runde kommt nur, wenn der Tab offen ist. Im Hintergrund darf der Browser ihn bis zu einer Minute verzögern. War der Tab zu, zählt die Runde trotzdem.
-- Benachrichtigungen funktionieren am Computer. Chrome auf Android lässt sie für Webseiten dieser Art nicht zu.
+- Der Ton am Ende einer Runde kommt nur, wenn die Seite offen ist. In einem Tab im Hintergrund darf der Browser ihn bis zu einer Minute verzögern. War die Seite zu, zählt die Runde trotzdem.
+- Ist das Handy gesperrt, hält der Browser die Seite an. FocusDesk meldet sich dann erst, wenn du es wieder öffnest. Die Fokusansicht verhindert, dass der Bildschirm von selbst ausgeht.
+- Installieren: am Computer über das Symbol in der Adressleiste von Chrome oder Edge, am Handy über „Zum Startbildschirm“ oder „Zum Home-Bildschirm“ im Menü des Browsers.
 
 ## Technik
 
-[React 19](https://react.dev), [TypeScript](https://www.typescriptlang.org) und [Vite](https://vite.dev), gestaltet mit CSS-Modulen. Symbole von [Lucide](https://lucide.dev), Schrift [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), beides wird mit ausgeliefert. Getestet mit [Vitest](https://vitest.dev), [Testing Library](https://testing-library.com) und [Playwright](https://playwright.dev).
+[React 19](https://react.dev), [TypeScript](https://www.typescriptlang.org) und [Vite](https://vite.dev), gestaltet mit CSS-Modulen. Symbole von [Lucide](https://lucide.dev), Schrift [Mona Sans](https://github.com/github/mona-sans) (SIL Open Font License), beides wird mit ausgeliefert. Landschaft und Klänge entstehen im Code, es gibt keine Bild- oder Tondateien. Getestet mit [Vitest](https://vitest.dev), [Testing Library](https://testing-library.com) und [Playwright](https://playwright.dev), in Chrome, Firefox und der Safari-Engine WebKit.
 
 ```
 src/
   state/       Daten, Reducer, Auswertungen, Speichern und Laden
-  features/    Aufgaben, Timer, Notizen, Fortschritt, Einstellungen, Rahmen
+  features/    Landschaft, Timer, Aufgaben, Notizen, Rückblick, Suche, Einstellungen
   components/  Knöpfe, Auswahl, Hinweise
-  lib/         Datum, Uhr, Ton
-  styles/      Farben, Radien, Grundregeln
+  lib/         Datum, Uhr, Ton, Bewegung
+  styles/      Farben, Himmel, Grundregeln
+pwa/           Service Worker für den Betrieb ohne Netz
 e2e/           Tests im echten Browser
 ```
 
@@ -62,7 +85,7 @@ Danach öffnest du <http://localhost:5173/focusdesk/>.
 | `npm run preview` | zeigt den fertigen Build lokal |
 | `npm run lint` | ESLint |
 | `npm test` | Tests für Logik und Oberfläche |
-| `npm run test:e2e` | Tests im Browser gegen den fertigen Build, vorher einmal `npx playwright install chromium` |
+| `npm run test:e2e` | Tests im Browser gegen den fertigen Build, vorher einmal `npx playwright install` |
 
 Mit `BASE_URL=https://goksuseyit537-ctrl.github.io/focusdesk/ npm run test:e2e` laufen dieselben Browsertests gegen die veröffentlichte Seite.
 

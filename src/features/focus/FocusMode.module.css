@@ -1,0 +1,41 @@
+.dialog {
+  --sunken: color-mix(in oklab, var(--surface) 52%, transparent);
+  --muted: color-mix(in oklab, var(--ink) 90%, transparent);
+  --gutter: clamp(16px, 4vw, 48px);
+
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--sky-1);
+  color: var(--ink);
+}
+
+.dialog[open] {
+  animation: enter 500ms var(--ease);
+}
+
+.dialog[data-idle='true'] {
+  cursor: none;
+}
+
+.dialog > div {
+  height: 100%;
+}
+
+.center {
+  display: grid;
+  align-content: end;
+  height: 100dvh;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}

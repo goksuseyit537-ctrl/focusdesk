@@ -1,27 +1,35 @@
 .form {
-  padding: 8px 14px 14px;
-  border-radius: var(--radius-m);
+  border-radius: 24px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
 
-.form:focus-within {
-  box-shadow: var(--shadow), 0 0 0 2px var(--ink);
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
 }
 
 .title {
-  width: 100%;
-  min-height: 56px;
-  padding: 0 6px;
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
   border: 0;
+  border-radius: 16px;
   background: none;
-  font-size: 20px;
+  font-size: var(--type-m);
   font-weight: 540;
-  letter-spacing: -0.015em;
 }
 
-.title:focus {
-  outline: none;
+.title:focus-visible {
+  outline: 0;
+}
+
+.form:has(.title:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .title::placeholder {
@@ -29,37 +37,114 @@
   opacity: 1;
 }
 
+.add {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--ground);
+  transition: scale 150ms var(--ease), opacity 150ms;
+}
+
+.add:hover {
+  scale: 1.05;
+}
+
+.add:active {
+  scale: 0.94;
+}
+
+.add svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Priorität, Fälligkeit und Plan klappen erst auf, wenn man sie braucht. */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 260ms var(--ease), visibility 260ms;
+}
+
+.form[data-open='true'] .fold {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
 .details {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: 12px;
+}
+
+.details > * {
+  margin-bottom: 4px;
 }
 
 .due {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 44px;
-  padding: 0 12px;
-  border-radius: 13px;
+  padding: 0 8px 0 14px;
+  border-radius: 14px;
   background: var(--sunken);
+  font-size: var(--type-s);
+  font-weight: 560;
+}
+
+.due span {
   color: var(--muted);
-  font-size: 15px;
-  font-weight: 580;
 }
 
 .due input {
+  appearance: none;
+  flex: 1;
+  width: 114px;
   min-width: 0;
-  min-height: 38px;
+  min-height: 40px;
   border: 0;
+  border-radius: 8px;
   background: none;
-  color: var(--ink);
-  font-weight: 520;
+  font-weight: 560;
+  text-align: left;
+  cursor: pointer;
 }
 
-.due input:focus-visible {
-  border-radius: 6px;
+.due input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.due:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.due :focus-visible {
+  outline: 0;
+}
+
+.rounds {
+  border-radius: 14px;
+  background: var(--sunken);
+  font-size: var(--type-s);
+}
+
+.rounds select {
+  border-radius: 14px;
+  padding-left: 14px;
+}
+
+.details fieldset span {
+  padding-inline: 11px;
 }
 
 .actions {
@@ -68,13 +153,52 @@
   margin-left: auto;
 }
 
+.hint {
+  flex-basis: 100%;
+  padding: 2px 4px 10px;
+  color: var(--muted);
+  font-size: var(--type-xs);
+}
+
+.hint button {
+  min-height: 24px;
+  margin-left: 6px;
+  padding: 0 4px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.form[data-editing='true'] .details {
+  padding-bottom: 8px;
+}
+
+.form[data-editing='true'] .title {
+  background: var(--sunken);
+}
+
+.form[data-editing='true']:has(.title:focus-visible) {
+  outline: 0;
+}
+
+.form[data-editing='true'] .title:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
 @media (max-width: 560px) {
-  .details > * {
+  .details > fieldset {
     flex: 1 1 100%;
   }
 
   .due {
-    justify-content: space-between;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .actions {
+    flex: 1 1 100%;
   }
 
   .actions > * {

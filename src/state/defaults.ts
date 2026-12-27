@@ -2,6 +2,7 @@ import type { AppData, Settings, TimerMode, TimerState } from './types'
 
 export const ROUNDS_PER_CYCLE = 4
 export const MAX_TITLE_LENGTH = 200
+export const MAX_PLANNED_ROUNDS = 8
 
 export const DEFAULT_SETTINGS: Settings = {
   name: '',
@@ -12,6 +13,11 @@ export const DEFAULT_SETTINGS: Settings = {
   longBreakMinutes: 15,
   dailyGoalMinutes: 100,
   sound: true,
+  sky: 'auto',
+  autoStart: false,
+  shortcuts: true,
+  ambient: 'off',
+  ambientVolume: 50,
 }
 
 /** Erlaubte Bereiche in Minuten, für die Eingabefelder und beim Laden gespeicherter Daten. */

@@ -3,18 +3,19 @@
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  margin-right: 6px;
   padding: 0 14px;
   border-radius: var(--radius-s);
   background: var(--focus);
-  color: var(--on-fill);
-  font-weight: 660;
-  font-variant-numeric: tabular-nums;
+  color: var(--on-focus);
+  font-size: var(--type-s);
+  font-weight: 680;
   text-decoration: none;
+  animation: appear 250ms var(--ease);
 }
 
 .chip[data-rest='true'] {
   background: var(--rest);
+  color: var(--on-rest);
 }
 
 .chip[data-paused='true'] {
@@ -22,15 +23,18 @@
   color: var(--ink);
 }
 
-.chip:hover {
-  filter: brightness(0.94);
-}
-
 .chip span:last-child {
-  font-weight: 520;
+  font-weight: 540;
 }
 
-@media (max-width: 460px) {
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 560px) {
   .chip span:last-child {
     display: none;
   }

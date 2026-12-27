@@ -1,28 +1,83 @@
+/* Liegt frei über dem Himmel und bekommt erst beim Scrollen einen Grund. */
 .bar {
   position: sticky;
   top: 0;
   z-index: 10;
+  height: var(--bar);
+  margin-bottom: calc(-1 * var(--bar));
+}
+
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--ground) 91%, transparent);
+  backdrop-filter: blur(20px) saturate(1.5);
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.bar[data-scrolled='true']::before {
+  opacity: 1;
+}
+
+.inner {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
-  min-height: 76px;
-  /* Über den ganzen Rand, damit beim Scrollen nichts daneben hervorschaut. */
-  margin-inline: calc(-1 * var(--gutter));
+  justify-content: space-between;
+  gap: 12px;
+  height: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
   padding-inline: var(--gutter) calc(var(--gutter) - 12px);
-  background: var(--ground);
 }
 
-.brand {
+.tools {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-right: auto;
-  font-size: 18px;
-  font-weight: 680;
-  letter-spacing: -0.02em;
+  gap: 2px;
 }
 
-.brand svg {
-  width: 26px;
-  height: 26px;
+.tools > button {
+  color: var(--ink);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-s);
+  font-size: var(--type-s);
+  font-weight: 560;
+  transition: background-color 150ms;
+}
+
+.search:hover {
+  background: var(--hover);
+}
+
+.search svg {
+  width: 18px;
+  height: 18px;
+}
+
+.search kbd {
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--hover);
+  font: 600 var(--type-xs) / 1.5 var(--font);
+  white-space: nowrap;
+}
+
+@media (max-width: 719px) {
+  .search :is(span, kbd) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

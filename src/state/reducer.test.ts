@@ -10,7 +10,7 @@ const add = (id: string, title = id): Action => ({
   type: 'task/add',
   id,
   now: noon,
-  input: { title, priority: 'medium', due: null },
+  input: { title, priority: 'medium', due: null, rounds: 0 },
 })
 
 describe('Aufgaben', () => {
@@ -77,6 +77,23 @@ describe('Timer', () => {
     const first = reducer(running, finish(noon + 25 * MINUTE))
     const second = reducer({ ...running, sessions: first.sessions }, finish(noon + 25 * MINUTE))
     expect(second.sessions).toHaveLength(1)
+  })
+
+  it('startet mit einer Aufgabe und bricht dafür eine Pause ab', () => {
+    const start = (taskId: string, now: number): Action => ({ type: 'timer/focus', taskId, now, sessionId: 's' })
+    const data = run(emptyData(), add('a'), add('b'), { type: 'timer/mode', mode: 'short' }, start('a', noon))
+    expect(data.timer).toMatchObject({ mode: 'focus', status: 'running', taskId: 'a', endsAt: noon + 25 * MINUTE })
+
+    // Mitten in der Runde wechselt nur die Aufgabe, die Zeit läuft weiter.
+    const switched = reducer(data, start('b', noon + 5 * MINUTE))
+    expect(switched.timer).toMatchObject({ taskId: 'b', endsAt: noon + 25 * MINUTE })
+  })
+
+  it('zählt eine übersprungene Runde nicht', () => {
+    const data = run(emptyData(), { type: 'timer/start', now: noon, sessionId: 's' }, { type: 'timer/skip' })
+    expect(data.sessions).toEqual([])
+    expect(data.timer).toMatchObject({ mode: 'short', status: 'idle', round: 0 })
+    expect(reducer(data, { type: 'timer/skip' }).timer.mode).toBe('focus')
   })
 
   it('bietet nach vier Runden die lange Pause an und beginnt danach von vorn', () => {

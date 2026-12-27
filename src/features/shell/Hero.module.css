@@ -1,0 +1,87 @@
+.hero {
+  /* Auf dem Bild sind Flächen aus Glas, damit die Landschaft durchscheint. */
+  --sunken: color-mix(in oklab, var(--surface) 52%, transparent);
+  --muted: color-mix(in oklab, var(--ink) 90%, transparent);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding-top: calc(var(--bar) + 14px);
+}
+
+.welcome {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 24px;
+  min-width: 0;
+}
+
+.greeting {
+  font-size: var(--type-hero);
+  font-weight: 650;
+  font-stretch: 106%;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+
+.greeting time {
+  display: block;
+  color: color-mix(in oklab, var(--ink) 70%, transparent);
+}
+
+.name {
+  min-height: 40px;
+  margin-top: 14px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--sunken);
+  font-size: var(--type-s);
+  font-weight: 620;
+  transition: background-color 150ms;
+}
+
+.name:hover {
+  background: color-mix(in oklab, var(--surface) 80%, transparent);
+}
+
+.welcome form {
+  background: color-mix(in oklab, var(--surface) 72%, transparent);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: 0 24px 48px -32px rgb(0 0 0 / 40%);
+}
+
+@media (min-width: 560px) and (max-width: 959px) {
+  .welcome form {
+    max-width: 620px;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero {
+    display: contents;
+  }
+
+  .greeting {
+    font-size: clamp(33px, 3.35vw, 50px);
+  }
+
+  .welcome {
+    gap: 30px;
+    max-width: 550px;
+    padding-top: calc(var(--bar) + 52px);
+  }
+
+  .hero > section {
+    min-height: 640px;
+  }
+}
+
+@media (min-width: 1240px) {
+  .hero > section {
+    min-height: 620px;
+  }
+}

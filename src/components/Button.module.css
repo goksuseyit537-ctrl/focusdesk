@@ -5,8 +5,9 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 18px;
-  border-radius: var(--radius-s);
-  font-weight: 600;
+  border-radius: 14px;
+  font-size: var(--type-s);
+  font-weight: 640;
   white-space: nowrap;
   transition: background-color 150ms, filter 150ms;
 }
@@ -30,7 +31,7 @@
 
 .danger {
   background: var(--focus);
-  color: var(--on-fill);
+  color: var(--on-focus);
 }
 
 .danger:hover:not(:disabled) {

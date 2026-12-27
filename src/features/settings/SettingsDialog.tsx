@@ -6,10 +6,13 @@ import { useToast } from '../../components/toast'
 import { toDateKey } from '../../lib/date'
 import { useAppData, useStore } from '../../state/context'
 import { MINUTE_LIMITS, emptyData } from '../../state/defaults'
+import { isFirstVisit } from '../../state/selectors'
 import { clampMinutes, parseJson } from '../../state/storage'
-import type { ThemeSetting } from '../../state/types'
+import type { Settings, ThemeSetting } from '../../state/types'
+import { SHORTCUTS } from '../commands/useShortcuts'
 import { NotificationSetting } from './NotificationSetting'
 import styles from './SettingsDialog.module.css'
+import { SkyPicker } from './SkyPicker'
 
 const THEMES: ReadonlyArray<{ value: ThemeSetting; label: string }> = [
   { value: 'system', label: 'Wie das Gerät' },
@@ -26,10 +29,20 @@ const MINUTES: ReadonlyArray<{ key: MinuteKey; label: string }> = [
   { key: 'dailyGoalMinutes', label: 'Tagesziel' },
 ]
 
+type SwitchKey = 'autoStart' | 'sound' | 'shortcuts'
+
+const SWITCHES: ReadonlyArray<{ key: SwitchKey; label: string; hint?: string }> = [
+  { key: 'autoStart', label: 'Pausen und Runden von selbst starten' },
+  { key: 'sound', label: 'Ton am Ende einer Runde' },
+  { key: 'shortcuts', label: 'Tastenkürzel', hint: SHORTCUTS.map(({ keys, label }) => `${keys}: ${label}`).join(' · ') },
+]
+
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const store = useStore()
-  const { settings } = useAppData()
+  const data = useAppData()
+  const { settings } = data
   const dialog = useRef<HTMLDialogElement>(null)
+  const update = (patch: Partial<Settings>) => store.dispatch({ type: 'settings/update', patch })
 
   useEffect(() => {
     dialog.current?.showModal()
@@ -60,7 +73,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             maxLength={40}
             autoComplete="given-name"
             placeholder="Für die Begrüßung"
-            onChange={(event) => store.dispatch({ type: 'settings/update', patch: { name: event.target.value } })}
+            autoFocus={isFirstVisit(data)}
+            onChange={(event) => update({ name: event.target.value })}
           />
         </label>
 
@@ -70,9 +84,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             label="Design"
             value={settings.theme}
             options={THEMES}
-            onChange={(theme) => store.dispatch({ type: 'settings/update', patch: { theme } })}
+            onChange={(theme) => update({ theme })}
           />
         </div>
+
+        <SkyPicker value={settings.sky} onChange={(sky) => update({ sky })} />
 
         <fieldset className={styles.minutes}>
           <legend>Zeiten in Minuten</legend>
@@ -82,20 +98,28 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               label={label}
               name={key}
               value={settings[key]}
-              onCommit={(minutes) => store.dispatch({ type: 'settings/update', patch: { [key]: minutes } })}
+              onCommit={(minutes) => update({ [key]: minutes })}
             />
           ))}
         </fieldset>
 
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={settings.sound}
-            onChange={(event) => store.dispatch({ type: 'settings/update', patch: { sound: event.target.checked } })}
-          />
-          Ton am Ende einer Runde
-        </label>
-        <NotificationSetting />
+        <div className={styles.switches}>
+          {SWITCHES.map(({ key, label, hint }) => (
+            <label key={key} className={styles.check} data-setting={key}>
+              <input
+                type="checkbox"
+                role="switch"
+                checked={settings[key]}
+                onChange={(event) => update({ [key]: event.target.checked })}
+              />
+              <span>
+                {label}
+                {hint && <small>{hint}</small>}
+              </span>
+            </label>
+          ))}
+          <NotificationSetting />
+        </div>
 
         <DataTools onDone={() => dialog.current?.close()} />
       </div>

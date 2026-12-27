@@ -1,0 +1,151 @@
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.check input {
+  appearance: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, currentColor 62%, transparent);
+  cursor: pointer;
+  transition: background-color 160ms, box-shadow 160ms, scale 160ms var(--ease);
+}
+
+/* Größere Fläche zum Treffen, ohne dass das Kästchen wächst. */
+.check input::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+
+.check:hover input:not(:checked) {
+  box-shadow: inset 0 0 0 2px var(--rest-text);
+  background: color-mix(in oklab, var(--rest) 14%, transparent);
+}
+
+.check:active input {
+  scale: 0.88;
+}
+
+.check input:checked {
+  background: var(--rest);
+  box-shadow: none;
+}
+
+.check input:checked::after {
+  content: '';
+  width: 7px;
+  height: 12px;
+  margin-top: -3px;
+  border: solid var(--on-rest);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(42deg);
+}
+
+.check span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.check[data-checked='true'] span {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  opacity: 0.66;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  color: var(--muted);
+  font-size: var(--type-xs);
+  font-weight: 540;
+}
+
+.meta > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.meta [data-overdue='true'],
+.priority[data-priority='high'] {
+  color: var(--focus-text);
+  font-weight: 640;
+}
+
+.priority svg {
+  width: 14px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.pinned svg {
+  width: 13px;
+  height: 13px;
+}
+
+.rounds i {
+  width: 8px;
+  height: 8px;
+  margin-right: -2px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.rounds i[data-full='true'] {
+  background: var(--focus);
+  box-shadow: none;
+}
+
+.rounds span {
+  margin-left: 2px;
+}
+
+.tools,
+.buttons {
+  display: flex;
+  flex: none;
+}
+
+.more {
+  display: none;
+}
+
+@media (hover: hover) {
+  .buttons {
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  :is(li:hover, li:focus-within) .buttons {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .buttons {
+    display: none;
+  }
+
+  .tools[data-open='true'] .buttons {
+    display: flex;
+  }
+
+  .more {
+    display: inline-grid;
+  }
+}

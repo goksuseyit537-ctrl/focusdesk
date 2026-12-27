@@ -1,14 +1,10 @@
 .group {
   display: flex;
   min-width: 0;
-  padding: 3px;
+  padding: 4px;
   border: 0;
-  border-radius: 13px;
+  border-radius: 16px;
   background: var(--sunken);
-}
-
-.group:disabled {
-  opacity: 0.6;
 }
 
 .option {
@@ -34,26 +30,34 @@
 .option span {
   display: grid;
   place-items: center;
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 14px;
-  border-radius: var(--radius-s);
+  border-radius: 12px;
   color: var(--muted);
-  font-size: 15px;
-  font-weight: 580;
+  font-size: var(--type-s);
+  font-weight: 600;
+  letter-spacing: -0.005em;
   white-space: nowrap;
-  transition: background-color 150ms, color 150ms;
+  transition: background-color 180ms, color 180ms, box-shadow 180ms;
 }
 
-.option:hover span {
+.group:not(:disabled) .option:hover span {
   color: var(--ink);
 }
 
 .option input:checked + span {
   background: var(--surface);
   color: var(--ink);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
 }
 
 .option input:focus-visible + span {
-  outline: 2px solid var(--focus-text);
+  outline: 2px solid var(--ink);
   outline-offset: 1px;
+}
+
+@media (max-width: 400px) {
+  .option span {
+    padding-inline: 10px;
+  }
 }

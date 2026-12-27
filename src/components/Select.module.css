@@ -1,0 +1,37 @@
+.box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.box select {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 32px 0 10px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.box select:hover {
+  background: var(--hover);
+}
+
+.box option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.box svg {
+  position: absolute;
+  right: 9px;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}

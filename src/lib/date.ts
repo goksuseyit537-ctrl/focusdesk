@@ -27,6 +27,12 @@ export function lastDays(today: DateKey, count: number): DateKey[] {
   return Array.from({ length: count }, (_, index) => addDays(today, index - count + 1))
 }
 
+/** Stunden seit Mitternacht mit Bruchteil, 9:30 Uhr ist 9,5. */
+export function hourOfDay(time: number): number {
+  const date = new Date(time)
+  return date.getHours() + date.getMinutes() / 60
+}
+
 export function greeting(hour: number): string {
   if (hour >= 5 && hour < 11) return 'Guten Morgen'
   if (hour >= 11 && hour < 18) return 'Guten Tag'
@@ -36,10 +42,14 @@ export function greeting(hour: number): string {
 const longDate = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
 const shortDate = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short' })
 const weekday = new Intl.DateTimeFormat('de-DE', { weekday: 'short' })
+const month = new Intl.DateTimeFormat('de-DE', { month: 'short' })
 const clock = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' })
 
-export const formatLongDate = (key: DateKey) => longDate.format(fromDateKey(key))
+/** Donnerstag, 24. September. Tag und Monat bleiben in einer Zeile. */
+export const formatLongDate = (key: DateKey) => longDate.format(fromDateKey(key)).replace('. ', '.\u00a0')
+export const formatShortDate = (key: DateKey) => shortDate.format(fromDateKey(key))
 export const formatWeekday = (key: DateKey) => weekday.format(fromDateKey(key))
+export const formatMonth = (key: DateKey) => month.format(fromDateKey(key))
 export const formatClock = (time: number) => clock.format(time)
 
 export function formatRelativeDay(key: DateKey, today: DateKey): string {
@@ -47,4 +57,12 @@ export function formatRelativeDay(key: DateKey, today: DateKey): string {
   if (key === addDays(today, 1)) return 'Morgen'
   if (key === addDays(today, -1)) return 'Gestern'
   return shortDate.format(fromDateKey(key))
+}
+
+/** 45 Min., 2 Std. oder 2 Std. 5 Min. */
+export function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return `${rest} Min.`
+  return rest === 0 ? `${hours} Std.` : `${hours} Std. ${rest} Min.`
 }
