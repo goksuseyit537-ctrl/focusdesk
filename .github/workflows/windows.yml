@@ -1,0 +1,87 @@
+name: Windows-Programm
+
+# Baut FocusDesk-Setup.exe, installiert sie und prüft das Programm auf einem echten Windows.
+# Bei einem Versions-Tag wie v1.1.0 kommt genau diese Datei an den Release.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Tag und Versionsnummer müssen übereinstimmen
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            src-tauri/target
+          key: windows-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - run: npm ci
+      - run: npm run build:windows
+      - run: cargo fmt --check
+        working-directory: src-tauri
+      - run: cargo clippy --release --locked -- -D warnings
+        working-directory: src-tauri
+      - run: npx tauri build
+      - name: Installieren
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          New-Item -ItemType Directory setup | Out-Null
+          Copy-Item "src-tauri/target/release/bundle/nsis/FocusDesk_${version}_x64-setup.exe" setup/FocusDesk-Setup.exe
+          Start-Process setup/FocusDesk-Setup.exe -ArgumentList /S -Wait
+          "FOCUSDESK_EXE=$env:LOCALAPPDATA\FocusDesk\FocusDesk.exe" >> $env:GITHUB_ENV
+      - run: npm run test:e2e
+      - name: Entfernen
+        run: |
+          Start-Process "$env:LOCALAPPDATA\FocusDesk\uninstall.exe" -ArgumentList /S -Wait
+          if (Test-Path $env:FOCUSDESK_EXE) { throw 'FocusDesk ist nach dem Entfernen noch da.' }
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-windows
+          path: playwright-report
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FocusDesk-Setup
+          path: setup/FocusDesk-Setup.exe
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: FocusDesk-Setup
+      # Ohne Release entsteht ein Entwurf. So geht keine Version ohne Datei zum Herunterladen online.
+      - run: gh release view "$TAG" || gh release create "$TAG" --verify-tag --draft --title "FocusDesk ${TAG#v}" --notes ''
+      - run: gh release upload "$TAG" FocusDesk-Setup.exe

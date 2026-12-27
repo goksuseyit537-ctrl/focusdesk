@@ -4,6 +4,7 @@ import { Button, IconButton } from '../../components/Button'
 import { Segmented } from '../../components/Segmented'
 import { useToast } from '../../components/toast'
 import { toDateKey } from '../../lib/date'
+import { isProgram, onDownload } from '../../lib/program'
 import { useAppData, useStore } from '../../state/context'
 import { MINUTE_LIMITS, emptyData } from '../../state/defaults'
 import { isFirstVisit } from '../../state/selectors'
@@ -172,7 +173,17 @@ function DataTools({ onDone }: { onDone: () => void }) {
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState('')
 
+  useEffect(
+    () =>
+      onDownload((saved) => {
+        if (saved) toast({ text: 'Die Sicherung liegt im Ordner Downloads.' })
+        else setError('Die Sicherung ließ sich nicht speichern.')
+      }),
+    [toast],
+  )
+
   const exportData = () => {
+    setError('')
     const url = URL.createObjectURL(new Blob([JSON.stringify(store.getData(), null, 2)], { type: 'application/json' }))
     const link = document.createElement('a')
     link.href = url
@@ -203,8 +214,10 @@ function DataTools({ onDone }: { onDone: () => void }) {
     <div className={styles.data}>
       <h3>Deine Daten</h3>
       <p>
-        Alles liegt nur in diesem Browser. Wenn du die Browserdaten löschst, ist es weg. Eine Sicherung kannst du auch
-        auf einem anderen Gerät laden.
+        {isProgram
+          ? 'Alles liegt nur auf diesem Computer.'
+          : 'Alles liegt nur in diesem Browser. Wenn du die Browserdaten löschst, ist es weg.'}{' '}
+        Eine Sicherung kannst du auch auf einem anderen Gerät laden.
       </p>
       {confirming ? (
         <div className={styles.confirm} role="alert">

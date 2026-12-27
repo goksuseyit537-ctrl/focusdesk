@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { isProgram } from '../../lib/program'
 import { useStore } from '../../state/context'
 import { useIsDark } from '../settings/useTheme'
 import { NEW_TASK_INPUT } from '../tasks/TaskForm'
@@ -12,6 +13,7 @@ export const SHORTCUTS: ReadonlyArray<{ keys: string; label: string }> = [
   { keys: 'F', label: 'Fokusansicht' },
   { keys: 'D', label: 'Hell oder dunkel' },
   { keys: 'Strg K', label: 'Suchen' },
+  ...(isProgram ? [{ keys: 'F11', label: 'Vollbild' }] : []),
 ]
 
 const isTyping = (target: EventTarget | null) =>

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { home, isProgram, test } from './fixtures'
 
 const newTask = (page: Page) => page.getByRole('form', { name: 'Neue Aufgabe' })
 const top = (page: Page) => page.getByRole('region', { name: 'Die drei wichtigsten' })
@@ -25,7 +26,7 @@ test.beforeEach(async ({ page }) => {
   page.on('pageerror', (error) => problems.push(String(error)))
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()))
   page.on('response', (response) => response.status() >= 400 && problems.push(`${response.status()} ${response.url()}`))
-  await page.goto('./')
+  await page.goto(home)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Guten')
   expect(problems).toEqual([])
 })
@@ -125,7 +126,8 @@ test('eine Sicherung lässt sich speichern, löschen und wieder laden', async ({
   await expect(page.getByRole('checkbox', { name: 'Wichtig bleibt' })).toHaveCount(0)
 })
 
-test('läuft nach dem ersten Besuch auch ohne Netz', async ({ page, context }) => {
+test('läuft nach dem ersten Besuch auch ohne Netz', async ({ page }) => {
+  test.skip(isProgram, 'das Programm bringt alle Dateien mit')
   await addTask(page, 'Offline lesen')
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
@@ -133,7 +135,7 @@ test('läuft nach dem ersten Besuch auch ohne Netz', async ({ page, context }) =
       await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }))
     }
   })
-  await context.setOffline(true)
+  await page.context().setOffline(true)
   await page.reload()
   await expect(top(page).getByText('Offline lesen')).toBeVisible()
   await expect(timer(page).getByRole('button', { name: 'Start', exact: true })).toBeVisible()
@@ -161,7 +163,7 @@ for (const width of [320, 390, 768, 1024, 1240, 1440]) {
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`keine Hürden bei der Bedienung, ${scheme === 'light' ? 'hell' : 'dunkel'}`, async ({ page }) => {
-    const check = async () => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    const check = async () => expect((await new AxeBuilder({ page }).setLegacyMode(isProgram).analyze()).violations).toEqual([])
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     for (const title of ['Bericht', 'Vertrag', 'Mails', 'Ablage']) await addTask(page, title, 'Hoch')
     await top(page).getByRole('checkbox', { name: 'Bericht' }).click()
