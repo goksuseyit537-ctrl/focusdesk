@@ -108,3 +108,21 @@
     padding: 20px 18px;
   }
 }
+
+.archive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  color: var(--muted);
+  font-size: var(--type-xs);
+}
+
+.archive button {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--hover);
+  color: var(--ink);
+  font-weight: 600;
+}

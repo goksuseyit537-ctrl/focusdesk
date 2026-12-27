@@ -23,6 +23,7 @@ export function useTimerEngine(): void {
       const now = Date.now()
       if (now < endsAt) return
       const { timer, settings } = store.getData()
+      if (timer.status !== 'running' || timer.endsAt !== endsAt) return
       store.dispatch({ type: 'timer/finish', now })
 
       const text = timer.mode === 'focus' ? 'Fokusrunde geschafft. Zeit für eine Pause.' : 'Die Pause ist vorbei.'
@@ -35,7 +36,13 @@ export function useTimerEngine(): void {
 
     check()
     const interval = setInterval(check, 500)
-    return () => clearInterval(interval)
+    document.addEventListener('visibilitychange', check)
+    window.addEventListener('pageshow', check)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', check)
+      window.removeEventListener('pageshow', check)
+    }
   }, [status, endsAt, store, toast])
 }
 

@@ -20,7 +20,9 @@ export function DailyNotes() {
   const date = chosen ?? today
   // Die gezeigte Woche endet heute oder, beim Zurückblättern, am gewählten Tag.
   const [weekEnd, setWeekEnd] = useState<DateKey | null>(null)
-  const week = lastDays(weekEnd ?? today, 7)
+  // Keep the selected day visible even if the tab stays open past midnight.
+  const endOfWeek = weekEnd ?? (date < addDays(today, -6) ? addDays(date, 6) : today)
+  const week = lastDays(endOfWeek, 7)
 
   const open = (day: DateKey) => {
     setChosen(day >= today ? null : day)
@@ -28,7 +30,7 @@ export function DailyNotes() {
   }
 
   const page = (days: number) => {
-    const end = addDays(weekEnd ?? today, days)
+    const end = addDays(endOfWeek, days)
     setWeekEnd(end >= today ? null : end)
     open(end >= today ? today : end)
   }
@@ -67,10 +69,19 @@ export function DailyNotes() {
             </li>
           ))}
         </ol>
-        <IconButton label="Spätere Woche" disabled={weekEnd === null} onClick={() => page(7)}>
+        <IconButton label="Spätere Woche" disabled={endOfWeek === today} onClick={() => page(7)}>
           <ChevronRight aria-hidden />
         </IconButton>
       </div>
+      {date !== today && (
+        <div className={styles.archive}>
+          <time dateTime={date}>{formatLongDate(date)} {fromDateKey(date).getFullYear()}</time>
+          <button type="button" onClick={() => {
+            setWeekEnd(null)
+            open(today)
+          }}>Zu heute</button>
+        </div>
+      )}
       <textarea
         id={NOTES_INPUT}
         aria-label={`Notizen für ${formatLongDate(date)}`}
