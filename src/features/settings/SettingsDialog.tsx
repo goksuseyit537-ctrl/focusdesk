@@ -4,7 +4,7 @@ import { Button, IconButton } from '../../components/Button'
 import { Segmented } from '../../components/Segmented'
 import { useToast } from '../../components/toast'
 import { toDateKey } from '../../lib/date'
-import { isProgram } from '../../lib/program'
+import { isProgram, onDownload } from '../../lib/program'
 import { useAppData, useStore } from '../../state/context'
 import { MINUTE_LIMITS, emptyData } from '../../state/defaults'
 import { isFirstVisit } from '../../state/selectors'
@@ -173,7 +173,17 @@ function DataTools({ onDone }: { onDone: () => void }) {
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState('')
 
+  useEffect(
+    () =>
+      onDownload((saved) => {
+        if (saved) toast({ text: 'Die Sicherung liegt im Ordner Downloads.' })
+        else setError('Die Sicherung ließ sich nicht speichern.')
+      }),
+    [toast],
+  )
+
   const exportData = () => {
+    setError('')
     const url = URL.createObjectURL(new Blob([JSON.stringify(store.getData(), null, 2)], { type: 'application/json' }))
     const link = document.createElement('a')
     link.href = url

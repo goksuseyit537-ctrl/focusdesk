@@ -21,6 +21,13 @@ export const showProgress = (percent: number | null, paused: boolean) => call('p
 /** Benachrichtigung von Windows, falls gerade ein anderes Programm vorne ist. */
 export const announce = (text: string) => call('announce', { text })
 
+/** Ein Browser zeigt Downloads selbst an. Im Programm kommt hier an, ob die Datei gespeichert ist. */
+export function onDownload(listener: (saved: boolean) => void): () => void {
+  const handle = (event: Event) => listener((event as CustomEvent<boolean>).detail)
+  window.addEventListener('download', handle)
+  return () => window.removeEventListener('download', handle)
+}
+
 /** Was der Browser sonst mitbringt oder was in einem Programm stört. */
 export function prepareProgram(): void {
   window.addEventListener('keydown', (event) => {

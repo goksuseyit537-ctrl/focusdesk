@@ -6,7 +6,7 @@
 
 mod native;
 
-use tauri::webview::PageLoadEvent;
+use tauri::webview::{DownloadEvent, PageLoadEvent};
 use tauri::window::{ProgressBarState, ProgressBarStatus};
 use tauri::{Manager, Theme, Url, UserAttentionType, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_window_state::StateFlags;
@@ -96,6 +96,15 @@ fn main() {
                 // Die Restzeit steht damit auch in der Taskleiste.
                 .on_document_title_changed(|window, title| {
                     let _ = window.set_title(&title);
+                })
+                // Anders als ein Browser zeigt das Fenster Downloads nicht an, das übernimmt FocusDesk.
+                .on_download(|webview, event| {
+                    if let DownloadEvent::Finished { success, .. } = event {
+                        let _ = webview.eval(format!(
+                            "dispatchEvent(new CustomEvent('download', {{ detail: {success} }}))"
+                        ));
+                    }
+                    true
                 })
                 // Das Fenster erscheint erst mit fertigem Bild, sonst blitzt es weiß auf.
                 .on_page_load(|window, load| {

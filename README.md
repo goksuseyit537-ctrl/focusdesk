@@ -48,7 +48,9 @@ Aufgaben, Fokus-Timer und Tagesnotizen auf einer Seite. Während du arbeitest, z
 
 1. [FocusDesk-Setup.exe](https://github.com/goksuseyit537-ctrl/focusdesk/releases/latest/download/FocusDesk-Setup.exe) herunterladen und öffnen.
 2. Die Datei ist nicht signiert. Meldet Windows „Der Computer wurde durch Windows geschützt“, geht es über „Weitere Informationen“ und „Trotzdem ausführen“ weiter.
-3. FocusDesk liegt danach im Startmenü. Administratorrechte braucht es nicht.
+3. FocusDesk liegt danach auf dem Desktop und im Startmenü. Administratorrechte braucht es nicht.
+
+<img src="docs/windows.webp" width="760" alt="FocusDesk als Windows-Programm mit Beispieldaten: Die Titelleiste geht in den Himmel über und zeigt die Restzeit">
 
 Das kann das Programm zusätzlich:
 - Die Restzeit steht im Fenstertitel, der Fortschritt der Runde als Balken am Symbol in der Taskleiste.

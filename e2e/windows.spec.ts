@@ -49,7 +49,8 @@ test('die Sicherung landet im Ordner Downloads', async ({ program }) => {
   await session.send('Browser.setDownloadBehavior', { behavior: 'default' })
   await program.page.getByRole('button', { name: 'Einstellungen' }).click()
   await program.page.getByRole('button', { name: 'Sicherung speichern' }).click()
-  await expect.poll(() => existsSync(file)).toBe(true)
+  await expect(program.page.getByText('Die Sicherung liegt im Ordner Downloads.')).toBeVisible()
+  expect(existsSync(file)).toBe(true)
   expect(readFileSync(file, 'utf8')).toContain('In der Sicherung')
 })
 

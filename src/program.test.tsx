@@ -57,6 +57,15 @@ describe('Windows-Programm', () => {
     expect(showProgress).toHaveBeenLastCalledWith(null, false)
   })
 
+  it('sagt, ob die Sicherung gespeichert ist', async () => {
+    const user = setup()
+    await user.click(screen.getByRole('button', { name: 'Einstellungen' }))
+    act(() => void window.dispatchEvent(new CustomEvent('download', { detail: false })))
+    expect(screen.getByText('Die Sicherung ließ sich nicht speichern.')).toBeInTheDocument()
+    act(() => void window.dispatchEvent(new CustomEvent('download', { detail: true })))
+    expect(screen.getByText('Die Sicherung liegt im Ordner Downloads.')).toBeInTheDocument()
+  })
+
   it('spricht vom Computer statt vom Browser und bietet sich nicht selbst zum Laden an', async () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')
     const user = setup()
