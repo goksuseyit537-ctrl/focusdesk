@@ -44,6 +44,9 @@ test('die Sicherung landet im Ordner Downloads', async ({ program }) => {
   const today = await program.page.evaluate(() => new Date().toLocaleDateString('sv'))
   const file = join(homedir(), 'Downloads', `focusdesk-${today}.json`)
   rmSync(file, { force: true })
+  // Playwright leitet Downloads sonst in einen eigenen Ordner um.
+  const session = await program.page.context().browser()!.newBrowserCDPSession()
+  await session.send('Browser.setDownloadBehavior', { behavior: 'default' })
   await program.page.getByRole('button', { name: 'Einstellungen' }).click()
   await program.page.getByRole('button', { name: 'Sicherung speichern' }).click()
   await expect.poll(() => existsSync(file)).toBe(true)
@@ -62,12 +65,14 @@ test('das Ende einer Runde meldet Windows, wenn FocusDesk nicht vorne ist', asyn
   await page.getByRole('region', { name: 'Fokus-Timer' }).getByRole('button', { name: 'Start' }).click()
   await page.evaluate(() => {
     const data = JSON.parse(localStorage.getItem('focusdesk:v1')!)
-    data.timer.endsAt = Date.now() + 5000
+    data.timer.endsAt = Date.now() + 8000
     localStorage.setItem('focusdesk:v1', JSON.stringify(data))
   })
   await page.reload()
   const minimize = "Add-Type -Name W -Namespace N -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool ShowWindow(IntPtr h, int c);'"
   powershell(`${minimize}; [N.W]::ShowWindow((Get-Process -Id ${program.pid}).MainWindowHandle, 6)`)
+  // Solange Playwright verbunden ist, gilt das Fenster immer als aktiv.
+  await page.context().browser()!.close()
   const toasts = () =>
     powershell(
       `[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null

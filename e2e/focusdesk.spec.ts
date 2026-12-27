@@ -126,7 +126,7 @@ test('eine Sicherung lässt sich speichern, löschen und wieder laden', async ({
   await expect(page.getByRole('checkbox', { name: 'Wichtig bleibt' })).toHaveCount(0)
 })
 
-test('läuft nach dem ersten Besuch auch ohne Netz', async ({ page, context }) => {
+test('läuft nach dem ersten Besuch auch ohne Netz', async ({ page }) => {
   test.skip(isProgram, 'das Programm bringt alle Dateien mit')
   await addTask(page, 'Offline lesen')
   await page.evaluate(async () => {
@@ -135,7 +135,7 @@ test('läuft nach dem ersten Besuch auch ohne Netz', async ({ page, context }) =
       await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }))
     }
   })
-  await context.setOffline(true)
+  await page.context().setOffline(true)
   await page.reload()
   await expect(top(page).getByText('Offline lesen')).toBeVisible()
   await expect(timer(page).getByRole('button', { name: 'Start', exact: true })).toBeVisible()

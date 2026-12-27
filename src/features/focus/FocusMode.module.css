@@ -19,6 +19,11 @@
   animation: enter 500ms var(--ease);
 }
 
+/* Unter Windows stünde sonst die Bildlaufleiste der Seite im Bild. */
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
 .dialog[data-idle='true'] {
   cursor: none;
 }
