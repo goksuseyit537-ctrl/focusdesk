@@ -4,7 +4,9 @@ use tauri_winrt_notification::Toast;
 use windows::Win32::Foundation::{COLORREF, HWND};
 use windows::Win32::Graphics::Dwm::{DWMWA_CAPTION_COLOR, DwmSetWindowAttribute};
 use windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
-use windows::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW};
+use windows::Win32::UI::WindowsAndMessaging::{
+    GetForegroundWindow, MB_ICONERROR, MB_OK, MessageBoxW,
+};
 use windows::core::{HSTRING, w};
 
 /// Dieselbe Kennung trägt der Eintrag im Startmenü. So gehören Fenster, angeheftetes Symbol und
@@ -46,6 +48,10 @@ pub fn paint_title_bar(window: HWND, color: &str) {
     let _ = unsafe {
         DwmSetWindowAttribute(window, DWMWA_CAPTION_COLOR, (&raw const color).cast(), size)
     };
+}
+
+pub fn is_in_front(window: HWND) -> bool {
+    window == unsafe { GetForegroundWindow() }
 }
 
 /// Zeigt eine Benachrichtigung ohne Ton, den spielt FocusDesk selbst.

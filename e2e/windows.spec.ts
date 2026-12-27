@@ -60,23 +60,28 @@ test('fremde Seiten öffnen sich nicht im Fenster', async ({ program }) => {
   await expect(program.page.getByRole('heading', { level: 1 })).toContainText('Guten')
 })
 
-test('das Ende einer Runde meldet Windows, wenn FocusDesk nicht vorne ist', async ({ program }) => {
+test('Windows meldet das Ende einer Runde nur, wenn FocusDesk nicht vorne ist', async ({ program }) => {
   const { page } = program
-  await page.getByRole('region', { name: 'Fokus-Timer' }).getByRole('button', { name: 'Start' }).click()
-  await page.evaluate(() => {
-    const data = JSON.parse(localStorage.getItem('focusdesk:v1')!)
-    data.timer.endsAt = Date.now() + 8000
-    localStorage.setItem('focusdesk:v1', JSON.stringify(data))
-  })
-  await page.reload()
-  const minimize = "Add-Type -Name W -Namespace N -MemberDefinition '[DllImport(\"user32.dll\")] public static extern bool ShowWindow(IntPtr h, int c);'"
-  powershell(`${minimize}; [N.W]::ShowWindow((Get-Process -Id ${program.pid}).MainWindowHandle, 6)`)
-  // Solange Playwright verbunden ist, gilt das Fenster immer als aktiv.
-  await page.context().browser()!.close()
-  const toasts = () =>
-    powershell(
-      `[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
-       [Windows.UI.Notifications.ToastNotificationManager]::History.GetHistory('${APP_ID}') | ForEach-Object { $_.Content.GetXml() }`,
-    )
-  await expect.poll(toasts, { timeout: 20_000 }).toContain('Fokusrunde geschafft. Zeit für eine Pause.')
+  const history = `[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+    [Windows.UI.Notifications.ToastNotificationManager]::History`
+  const messages = () => powershell(`${history}.GetHistory('${APP_ID}') | ForEach-Object { $_.Content.GetXml() }`)
+  const finishRound = async () => {
+    await page.getByRole('region', { name: 'Fokus-Timer' }).getByRole('button', { name: 'Start' }).click()
+    await page.evaluate(() => {
+      const data = JSON.parse(localStorage.getItem('focusdesk:v1')!)
+      data.timer.endsAt = Date.now() + 5000
+      localStorage.setItem('focusdesk:v1', JSON.stringify(data))
+    })
+    await page.reload()
+  }
+  powershell(`${history}.Clear('${APP_ID}')`)
+
+  await finishRound()
+  await expect(page.getByText('Fokusrunde geschafft. Zeit für eine Pause.')).toBeVisible({ timeout: 10_000 })
+  expect(messages()).toBe('')
+
+  await finishRound()
+  const user32 = `Add-Type -Name User32 -Namespace Win -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int command);'`
+  powershell(`${user32}; [Win.User32]::ShowWindow((Get-Process -Id ${program.pid}).MainWindowHandle, 6)`)
+  await expect.poll(messages, { timeout: 15_000 }).toContain('Die Pause ist vorbei.')
 })

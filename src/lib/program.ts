@@ -18,7 +18,7 @@ export const paintTitleBar = (theme: 'light' | 'dark' | null, color: string) => 
 /** Balken am Symbol in der Taskleiste, `null` nimmt ihn weg. */
 export const showProgress = (percent: number | null, paused: boolean) => call('progress', { percent, paused })
 
-/** Benachrichtigung von Windows, dazu blinkt das Symbol in der Taskleiste. */
+/** Benachrichtigung von Windows, falls gerade ein anderes Programm vorne ist. */
 export const announce = (text: string) => call('announce', { text })
 
 /** Was der Browser sonst mitbringt oder was in einem Programm stört. */

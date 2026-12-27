@@ -36,23 +36,13 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('Windows-Programm', () => {
-  it('meldet das Ende einer Runde über Windows, wenn ein anderes Programm vorne ist', async () => {
-    vi.spyOn(document, 'hasFocus').mockReturnValue(false)
+  it('meldet das Ende einer Runde an Windows', async () => {
     const user = setup()
     await user.click(button('Start'))
     await pass(24)
     expect(announce).not.toHaveBeenCalled()
     await pass(1)
     expect(announce).toHaveBeenCalledExactlyOnceWith('Fokusrunde geschafft. Zeit für eine Pause.')
-  })
-
-  it('meldet nichts, wenn man FocusDesk gerade vor sich hat', async () => {
-    vi.spyOn(document, 'hasFocus').mockReturnValue(true)
-    const user = setup()
-    await user.click(button('Start'))
-    await pass(25)
-    expect(screen.getByText('Fokusrunde geschafft. Zeit für eine Pause.')).toBeInTheDocument()
-    expect(announce).not.toHaveBeenCalled()
   })
 
   it('zeigt den Fortschritt der Runde in der Taskleiste', async () => {

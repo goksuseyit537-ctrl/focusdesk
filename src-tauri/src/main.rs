@@ -33,9 +33,12 @@ fn progress(window: WebviewWindow, percent: Option<u64>, paused: bool) -> tauri:
     })
 }
 
-/// Meldet sich, während ein anderes Programm vorne ist.
+/// Meldet sich über Windows, außer man hat FocusDesk gerade vor sich.
 #[tauri::command]
 fn announce(window: WebviewWindow, text: &str) -> tauri::Result<()> {
+    if native::is_in_front(window.hwnd()?) {
+        return Ok(());
+    }
     window.request_user_attention(Some(UserAttentionType::Informational))?;
     let app_id = window.config().identifier.clone();
     native::toast(&app_id, text, move || bring_to_front(&window));

@@ -31,7 +31,7 @@ export function useTimerEngine(): void {
       toast({ text })
       if (now - endsAt > LATE_MS) return
       if (settings.sound) playChime()
-      if (isProgram && !document.hasFocus()) announce(text)
+      if (isProgram) announce(text)
       else if (document.hidden) notify(`FocusDesk: ${MODE_LABEL[timer.mode]}`, text)
       if (settings.autoStart) store.dispatch({ type: 'timer/start', now, sessionId: createId() })
     }
