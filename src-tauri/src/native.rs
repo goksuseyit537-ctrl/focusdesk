@@ -1,13 +1,17 @@
 //! Was Tauri nicht mitbringt und Windows direkt gefragt werden muss.
 
-use tauri_winrt_notification::Toast;
+use std::sync::Mutex;
+
+use windows::Data::Xml::Dom::XmlDocument;
+use windows::Foundation::TypedEventHandler;
+use windows::UI::Notifications::{ToastNotification, ToastNotificationManager};
 use windows::Win32::Foundation::{COLORREF, HWND};
 use windows::Win32::Graphics::Dwm::{DWMWA_CAPTION_COLOR, DwmSetWindowAttribute};
 use windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
 use windows::Win32::UI::WindowsAndMessaging::{
     GetForegroundWindow, MB_ICONERROR, MB_OK, MessageBoxW,
 };
-use windows::core::{HSTRING, w};
+use windows::core::{HSTRING, Result, h, w};
 
 /// Dieselbe Kennung trägt der Eintrag im Startmenü. So gehören Fenster, angeheftetes Symbol und
 /// Benachrichtigungen für Windows zusammen.
@@ -55,13 +59,24 @@ pub fn is_in_front(window: HWND) -> bool {
 }
 
 /// Zeigt eine Benachrichtigung ohne Ton, den spielt FocusDesk selbst.
-pub fn toast(app_id: &str, text: &str, on_click: impl Fn() + Send + 'static) {
-    let _ = Toast::new(app_id)
-        .title(text)
-        .sound(None)
-        .on_activated(move |_| {
-            on_click();
-            Ok(())
-        })
-        .show();
+pub fn toast(app_id: &str, text: &str, on_click: impl Fn() + Send + 'static) -> Result<()> {
+    // Einen Klick meldet Windows nur, solange die Benachrichtigung hier noch existiert.
+    static LATEST: Mutex<Option<ToastNotification>> = Mutex::new(None);
+
+    let content = XmlDocument::new()?;
+    content.LoadXml(h!(
+        "<toast><visual><binding template='ToastGeneric'><text/></binding></visual><audio silent='true'/></toast>"
+    ))?;
+    content
+        .SelectSingleNode(h!("//text"))?
+        .SetInnerText(&HSTRING::from(text))?;
+
+    let toast = ToastNotification::CreateToastNotification(&content)?;
+    toast.Activated(&TypedEventHandler::new(move |_, _| {
+        on_click();
+        Ok(())
+    }))?;
+    ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(app_id))?.Show(&toast)?;
+    *LATEST.lock().unwrap() = Some(toast);
+    Ok(())
 }

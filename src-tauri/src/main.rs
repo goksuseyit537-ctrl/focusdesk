@@ -41,7 +41,8 @@ fn announce(window: WebviewWindow, text: &str) -> tauri::Result<()> {
     }
     window.request_user_attention(Some(UserAttentionType::Informational))?;
     let app_id = window.config().identifier.clone();
-    native::toast(&app_id, text, move || bring_to_front(&window));
+    // Sind Benachrichtigungen in Windows ausgeschaltet, bleibt es beim blinkenden Symbol.
+    let _ = native::toast(&app_id, text, move || bring_to_front(&window));
     Ok(())
 }
 
