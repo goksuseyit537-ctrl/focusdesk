@@ -40,20 +40,14 @@ fn announce(window: WebviewWindow, text: &str) -> tauri::Result<()> {
         return Ok(());
     }
     window.request_user_attention(Some(UserAttentionType::Informational))?;
-    let app_id = window.config().identifier.clone();
     // Sind Benachrichtigungen in Windows ausgeschaltet, bleibt es beim blinkenden Symbol.
-    let _ = native::toast(&app_id, text, move || bring_to_front(&window));
+    let _ = native::toast(&window.config().identifier, text);
     Ok(())
 }
 
 #[tauri::command]
 fn toggle_fullscreen(window: WebviewWindow) -> tauri::Result<()> {
     window.set_fullscreen(!window.is_fullscreen()?)
-}
-
-fn bring_to_front(window: &WebviewWindow) {
-    let _ = window.unminimize();
-    let _ = window.set_focus();
 }
 
 /// Im Fenster läuft nur FocusDesk selbst. Alle anderen Adressen öffnet der Browser.
@@ -76,7 +70,8 @@ fn main() {
         // Ein zweiter Start holt das offene Fenster nach vorn, statt eine zweite Uhr laufen zu lassen.
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(window) = app.get_webview_window("main") {
-                bring_to_front(&window);
+                let _ = window.unminimize();
+                let _ = window.set_focus();
             }
         }))
         .plugin(

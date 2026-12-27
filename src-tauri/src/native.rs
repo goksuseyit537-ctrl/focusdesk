@@ -1,9 +1,6 @@
 //! Was Tauri nicht mitbringt und Windows direkt gefragt werden muss.
 
-use std::sync::Mutex;
-
 use windows::Data::Xml::Dom::XmlDocument;
-use windows::Foundation::TypedEventHandler;
 use windows::UI::Notifications::{ToastNotification, ToastNotificationManager};
 use windows::Win32::Foundation::{COLORREF, HWND};
 use windows::Win32::Graphics::Dwm::{DWMWA_CAPTION_COLOR, DwmSetWindowAttribute};
@@ -58,25 +55,17 @@ pub fn is_in_front(window: HWND) -> bool {
     window == unsafe { GetForegroundWindow() }
 }
 
-/// Zeigt eine Benachrichtigung ohne Ton, den spielt FocusDesk selbst.
-pub fn toast(app_id: &str, text: &str, on_click: impl Fn() + Send + 'static) -> Result<()> {
-    // Einen Klick meldet Windows nur, solange die Benachrichtigung hier noch existiert.
-    static LATEST: Mutex<Option<ToastNotification>> = Mutex::new(None);
-
+/// Zeigt eine Benachrichtigung ohne Ton, den spielt FocusDesk selbst. Ein Klick öffnet `focusdesk:`,
+/// also das Programm noch einmal, und das holt das offene Fenster nach vorn.
+pub fn toast(app_id: &str, text: &str) -> Result<()> {
     let content = XmlDocument::new()?;
-    content.LoadXml(h!(
-        "<toast><visual><binding template='ToastGeneric'><text/></binding></visual><audio silent='true'/></toast>"
-    ))?;
+    content.LoadXml(h!("<toast activationType='protocol' launch='focusdesk:'>
+            <visual><binding template='ToastGeneric'><text/></binding></visual>
+            <audio silent='true'/>
+        </toast>"))?;
     content
         .SelectSingleNode(h!("//text"))?
         .SetInnerText(&HSTRING::from(text))?;
-
-    let toast = ToastNotification::CreateToastNotification(&content)?;
-    toast.Activated(&TypedEventHandler::new(move |_, _| {
-        on_click();
-        Ok(())
-    }))?;
-    ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(app_id))?.Show(&toast)?;
-    *LATEST.lock().unwrap() = Some(toast);
-    Ok(())
+    ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(app_id))?
+        .Show(&ToastNotification::CreateToastNotification(&content)?)
 }

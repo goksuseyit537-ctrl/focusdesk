@@ -926,6 +926,7 @@ name = "focusdesk"
 version = "0.0.0"
 dependencies = [
  "open",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-single-instance",

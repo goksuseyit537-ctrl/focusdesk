@@ -41,6 +41,9 @@
       }
     }
   },
+  "plugins": {
+    "deep-link": { "desktop": { "schemes": ["focusdesk"] } }
+  },
   "bundle": {
     "active": true,
     "targets": ["nsis"],
