@@ -226,4 +226,16 @@ describe('FocusDesk', () => {
     await user.keyboard(' ')
     expect(store.getData().timer.status).toBe('running')
   })
+
+  it('bietet das Windows-Programm nur unter Windows an', () => {
+    const { unmount } = setup()
+    expect(screen.queryByRole('link', { name: 'Als Windows-Programm laden' })).not.toBeInTheDocument()
+    unmount()
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')
+    setup()
+    expect(screen.getByRole('link', { name: 'Als Windows-Programm laden' })).toHaveAttribute(
+      'href',
+      'https://github.com/goksuseyit537-ctrl/focusdesk/releases/latest/download/FocusDesk-Setup.exe',
+    )
+  })
 })

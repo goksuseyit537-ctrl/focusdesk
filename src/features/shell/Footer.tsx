@@ -1,9 +1,8 @@
 import { PROGRAM_DOWNLOAD, isProgram } from '../../lib/program'
 import styles from './Footer.module.css'
 
-const offersProgram = !isProgram && /windows/i.test(navigator.userAgent)
-
 export function Footer() {
+  const offersProgram = !isProgram && /windows/i.test(navigator.userAgent)
   return (
     <footer className={styles.footer}>
       <p>

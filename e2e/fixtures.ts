@@ -2,7 +2,7 @@ import { chromium, test as browserTest, type Page } from '@playwright/test'
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 
 /** Pfad zum Windows-Programm. Ist er gesetzt, laufen dieselben Tests darin statt im Browser. */
 export const PROGRAM = process.env.FOCUSDESK_EXE ?? ''
@@ -21,15 +21,26 @@ export interface Program {
   quit: () => Promise<void>
 }
 
+/**
+ * Datenordner und Anschluss für den Test. Bei GitHub läuft alles als Administrator, und dann liest
+ * WebView2 keine Umgebungsvariablen, sondern nur die Richtlinien in der Registry.
+ */
+function webviewSettings(dataDir: string) {
+  const browserArguments = `--remote-debugging-port=${PORT}`
+  if (!process.env.CI) return { WEBVIEW2_USER_DATA_FOLDER: dataDir, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: browserArguments }
+
+  const policy = (name: string, value: string) => {
+    const key = `HKLM\\Software\\Policies\\Microsoft\\Edge\\WebView2\\${name}`
+    execFileSync('reg', ['add', key, '/v', basename(PROGRAM), '/d', value, '/f'], { stdio: 'ignore' })
+  }
+  policy('UserDataFolder', dataDir)
+  policy('AdditionalBrowserArguments', browserArguments)
+  return {}
+}
+
 /** Startet das Programm mit eigenem Datenordner und verbindet sich mit der Oberfläche darin. */
 export async function openProgram(dataDir: string): Promise<Program> {
-  const child = spawn(PROGRAM, {
-    env: {
-      ...process.env,
-      WEBVIEW2_USER_DATA_FOLDER: dataDir,
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
-    },
-  })
+  const child = spawn(PROGRAM, { env: { ...process.env, ...webviewSettings(dataDir) } })
   const exited = new Promise<number | null>((resolve) => child.once('exit', resolve))
   const browser = await connect(Date.now() + 30_000)
   const context = browser.contexts()[0]!
