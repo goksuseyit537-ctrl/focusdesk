@@ -1,0 +1,61 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "FocusDesk",
+  "mainBinaryName": "FocusDesk",
+  "version": "../package.json",
+  "identifier": "io.github.goksuseyit537-ctrl.focusdesk",
+  "build": {
+    "beforeDevCommand": "npm run dev -- --mode windows --strictPort",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build:windows",
+    "frontendDist": "../dist-windows"
+  },
+  "app": {
+    "windows": [
+      {
+        "create": false,
+        "visible": false,
+        "title": "FocusDesk",
+        "width": 1280,
+        "height": 900,
+        "minWidth": 400,
+        "minHeight": 560,
+        "center": true,
+        "preventOverflow": true,
+        "dragDropEnabled": false,
+        "generalAutofillEnabled": false,
+        "zoomHotkeysEnabled": true,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,IntensiveWakeUpThrottling --autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "connect-src": "'self' ipc: http://ipc.localhost",
+        "img-src": "'self' data:",
+        "style-src": "'self' 'unsafe-inline'",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "publisher": "goksuseyit537-ctrl",
+    "homepage": "https://goksuseyit537-ctrl.github.io/focusdesk/",
+    "shortDescription": "Aufgaben, Fokus-Timer und Tagesnotizen",
+    "category": "Productivity",
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper" },
+      "nsis": {
+        "languages": ["German"],
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp"
+      }
+    }
+  }
+}
