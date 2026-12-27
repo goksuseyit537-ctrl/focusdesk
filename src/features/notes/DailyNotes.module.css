@@ -1,0 +1,110 @@
+.notes {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px 26px;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.status {
+  color: var(--muted);
+  font-size: var(--type-xs);
+  white-space: nowrap;
+}
+
+.week {
+  display: flex;
+  align-items: center;
+  margin: 14px -14px 6px;
+}
+
+.week > button {
+  width: 32px;
+}
+
+.week ol {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.week li button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: 7px 0 14px;
+  border-radius: 14px;
+  font-size: var(--type-s);
+  font-weight: 600;
+  line-height: 1.35;
+  transition: background-color 150ms;
+}
+
+.week .weekday {
+  color: var(--muted);
+  font-size: var(--type-xs);
+  font-weight: 540;
+}
+
+.week li button:hover {
+  background: var(--hover);
+}
+
+.week li button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.week li button[aria-pressed='true'] .weekday {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* Punkt unter dem Tag: Hier steht schon etwas. */
+.week li button[data-filled='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--focus);
+}
+
+.notes textarea {
+  flex: 1;
+  width: calc(100% + 16px);
+  min-height: 220px;
+  margin-inline: -8px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  font-size: var(--type-m);
+  line-height: 1.6;
+  field-sizing: content;
+  resize: none;
+}
+
+.notes textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+@media (max-width: 560px) {
+  .notes {
+    padding: 20px 18px;
+  }
+}

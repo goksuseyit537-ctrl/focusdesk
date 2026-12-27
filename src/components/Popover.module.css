@@ -1,0 +1,57 @@
+.root {
+  position: relative;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--sunken);
+  color: var(--ink);
+  backdrop-filter: blur(18px) saturate(1.4);
+  transition: background-color 150ms;
+}
+
+.button:hover,
+.button[aria-expanded='true'] {
+  background: color-mix(in oklab, var(--sunken) 86%, var(--ink));
+}
+
+.button[data-active='true'] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.card {
+  --sunken: var(--solid-sunken);
+  --muted: var(--solid-muted);
+
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 45%);
+  animation: open 220ms var(--ease);
+  transform-origin: 24px 100%;
+  scroll-margin-top: calc(var(--bar) + 12px);
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}

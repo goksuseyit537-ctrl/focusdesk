@@ -1,0 +1,307 @@
+.stage {
+  /* Mitte des Bogens ist die Mitte der Uhr. Alle Höhen zählen vom unteren Rand der Bühne. */
+  --r: min(41vw, 200px);
+  --horizon: 286px;
+  --waterline: 190px;
+  --hills: 230px;
+  --disc-size: 46px;
+  --digits: calc(var(--r) * 0.54);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-1), var(--sky-2) 48%, var(--sky-3) 84%);
+}
+
+/* Feines Korn über dem Himmel, damit die Verläufe keine Streifen zeigen. */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.1;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.frame {
+  position: relative;
+  z-index: 2;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.frame[aria-hidden] {
+  position: absolute;
+  inset: 0;
+  z-index: auto;
+  pointer-events: none;
+}
+
+.sky,
+.land {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stars {
+  position: absolute;
+  width: 100%;
+  height: 62%;
+  fill: #fff;
+  opacity: var(--stars);
+}
+
+.clouds {
+  position: absolute;
+  /* Breiter als das Fenster, damit beim Ziehen kein Rand ins Bild kommt. */
+  top: 4%;
+  left: -90px;
+  width: calc(100% + 180px);
+  height: 54%;
+  opacity: 0.62;
+}
+
+.clouds:last-child {
+  opacity: 0.5;
+}
+
+/*
+ * Funkeln, ziehende Wolken und das Atmen der Sonne gibt es nur in der Fokusansicht. Auf dem Schreibtisch,
+ * der den ganzen Tag offen steht, würde dauernde Bewegung ablenken und Akku kosten.
+ * steps() begrenzt die Bilder pro Sekunde. Bei so langsamen Bewegungen sieht man das nicht, das Gerät merkt es.
+ */
+.stage[data-full='true'] .stars[data-group='1'] {
+  animation: twinkle 5s steps(24) infinite alternate;
+}
+
+.stage[data-full='true'] .stars[data-group='2'] {
+  animation: twinkle 7.5s steps(36) -3s infinite alternate;
+}
+
+.stage[data-full='true'] .clouds {
+  animation: drift 160s steps(480) infinite alternate;
+}
+
+.stage[data-full='true'] .clouds:last-child {
+  animation: drift 240s steps(480) infinite alternate-reverse;
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.15;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-50px);
+  }
+  to {
+    transform: translateX(70px);
+  }
+}
+
+.arch,
+.reflection {
+  position: absolute;
+  bottom: var(--horizon);
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+/* Im Stand und beim Zurücksetzen wandert die Sonne sichtbar, beim Laufen reicht der Schritt pro Sekunde. */
+.stage[data-running='false'] :is(.arch, .reflection) {
+  transition: --sun 1200ms var(--ease);
+}
+
+.arch,
+.reflection {
+  animation: sunrise 1600ms var(--ease) backwards;
+}
+
+@keyframes sunrise {
+  from {
+    --sun: -0.14;
+  }
+}
+
+.arch i {
+  --x: cos((1 - var(--at, var(--sun))) * 180deg);
+  --y: sin((1 - var(--at, var(--sun))) * 180deg);
+
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  transform: translate(calc(var(--x) * var(--r) - 50%), calc(var(--y) * var(--r) * -0.94 - 50%));
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  background: var(--ink);
+  opacity: 0.3;
+  transition: opacity 600ms, background-color 600ms;
+}
+
+.dot[data-past='true'] {
+  background: var(--focus);
+  opacity: 1;
+}
+
+.stage[data-rest='true'] .dot[data-past='true'] {
+  background: var(--rest);
+}
+
+.disc {
+  width: var(--disc-size);
+  height: var(--disc-size);
+  background: var(--disc);
+}
+
+.glow {
+  width: calc(var(--r) * 1.9);
+  height: calc(var(--r) * 1.9);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--glow) 88%, transparent),
+    color-mix(in oklab, var(--glow) 34%, transparent) 36%,
+    color-mix(in oklab, var(--glow) 10%, transparent) 68%,
+    transparent
+  );
+}
+
+.stage[data-full='true'][data-running='true'] .glow {
+  animation: breathe 7s steps(28) infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.72;
+  }
+}
+
+.hills {
+  position: absolute;
+  bottom: var(--waterline);
+  width: 100%;
+  height: var(--hills);
+}
+
+.water {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--waterline);
+  overflow: hidden;
+  background: linear-gradient(
+    color-mix(in oklab, var(--mist) 70%, transparent) 0 1px,
+    transparent 1px
+  ),
+  linear-gradient(var(--water), var(--ground) 88%);
+}
+
+.mirror {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: var(--hills);
+  opacity: 0.5;
+  /* Gestaucht gespiegelt, das Ufer liegt oben an der Wasserkante. */
+  transform: translateY(62%) scaleY(-0.62);
+  transform-origin: top;
+  mask-image: linear-gradient(transparent 38%, #000);
+}
+
+/* Lichtstreifen auf dem Wasser, genau unter der Sonne. */
+.reflection {
+  bottom: var(--waterline);
+}
+
+.glitter {
+  position: absolute;
+  width: 120px;
+  height: 40px;
+  opacity: calc(0.3 + 0.35 * sin(var(--sun) * 180deg));
+  transform: translate(calc(cos((1 - var(--sun)) * 180deg) * var(--r) - 50%), 0);
+}
+
+.glitter path {
+  fill: none;
+  stroke: var(--disc);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.definition {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+@media (min-width: 560px) {
+  .stage {
+    --r: 240px;
+    --horizon: 290px;
+    --waterline: 192px;
+    --hills: 300px;
+    --disc-size: 58px;
+  }
+}
+
+@media (min-width: 960px) {
+  .stage {
+    --timer: clamp(500px, 47vw, 640px);
+  }
+
+  .stage[data-full='false'] .frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--timer));
+  }
+
+  .stage[data-full='false'] :is(.arch, .reflection) {
+    left: auto;
+    right: calc(var(--gutter) + var(--timer) / 2);
+  }
+}
+
+/* Erst hier passt die Auswahl der Runde mit unter den Bogen. */
+@media (min-width: 1240px) {
+  .stage {
+    --r: clamp(268px, 20.8vw, 300px);
+    --horizon: 220px;
+    --waterline: 150px;
+    --hills: 340px;
+    --disc-size: 64px;
+    --digits: calc(var(--r) * 0.47);
+  }
+}
+
+/* Fokusansicht: Die Landschaft wächst mit dem Fenster, die Uhr steht über dem Wasser in der Mitte. */
+.stage[data-full='true'] {
+  --r: min(41vw, 46dvh);
+  --waterline: 17dvh;
+  --horizon: calc(var(--waterline) + 176px);
+  --hills: 48dvh;
+  --disc-size: clamp(46px, 5vw, 76px);
+  --digits: calc(var(--r) * 0.52);
+}
+
+@media (max-width: 719px) and (orientation: portrait) {
+  .stage[data-full='true'] {
+    --waterline: 24dvh;
+    --hills: 52dvh;
+  }
+}
+
+/* Flache Fenster, zum Beispiel ein Handy im Querformat. */
+@media (max-height: 560px) {
+  .stage[data-full='true'] {
+    --r: min(44vw, 48dvh);
+    --waterline: 9dvh;
+    --horizon: calc(var(--waterline) + 130px);
+  }
+}

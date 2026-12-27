@@ -1,0 +1,41 @@
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-s);
+  background: var(--focus);
+  color: var(--on-focus);
+  font-size: var(--type-s);
+  font-weight: 680;
+  text-decoration: none;
+  animation: appear 250ms var(--ease);
+}
+
+.chip[data-rest='true'] {
+  background: var(--rest);
+  color: var(--on-rest);
+}
+
+.chip[data-paused='true'] {
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.chip span:last-child {
+  font-weight: 540;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 560px) {
+  .chip span:last-child {
+    display: none;
+  }
+}

@@ -1,0 +1,231 @@
+.top {
+  display: grid;
+  gap: 18px;
+}
+
+.cards {
+  display: grid;
+  gap: 14px;
+}
+
+.card,
+.free,
+.message {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  padding: 20px 22px;
+  border-radius: var(--radius-l);
+}
+
+.card {
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.head,
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.head {
+  min-height: 44px;
+  margin: -6px -10px -6px 0;
+}
+
+.foot {
+  min-height: 44px;
+}
+
+.rank {
+  color: var(--focus-text);
+  font-size: 34px;
+  font-weight: 640;
+  font-stretch: 108%;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.title {
+  font-size: var(--type-l);
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  line-height: 1.24;
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 15px;
+  border-radius: 16px;
+  background: var(--sunken);
+  font-size: var(--type-s);
+  font-weight: 640;
+  transition: background-color 150ms, color 150ms, scale 150ms var(--ease);
+}
+
+.go:hover:not(:disabled) {
+  background: var(--focus);
+  color: var(--on-focus);
+}
+
+.go:active:not(:disabled) {
+  scale: 0.96;
+}
+
+.go:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.go svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--focus);
+  animation: pulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* Die wichtigste Aufgabe trägt die Farbe der Landschaft. */
+.card[data-first='true'] {
+  --muted: rgb(255 255 255 / 80%);
+  --focus-text: #ffb9a5;
+  --hover: rgb(255 255 255 / 14%);
+  --rest-text: #8fe0ca;
+
+  background: var(--feature);
+  color: #fff;
+}
+
+.card[data-first='true'] .rank {
+  color: #fff;
+}
+
+.card[data-first='true'] .go {
+  background: #fff;
+  color: #14211f;
+}
+
+.card[data-first='true'] .go:hover:not(:disabled) {
+  background: color-mix(in oklab, #fff 86%, var(--feature));
+}
+
+.card[data-first='true'] :focus-visible {
+  outline-color: #fff;
+}
+
+.free,
+.message {
+  background: var(--sunken);
+  color: var(--muted);
+}
+
+.free {
+  align-content: start;
+  gap: 10px;
+  font-size: var(--type-s);
+}
+
+.free .rank {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.message {
+  align-content: center;
+  gap: 8px;
+  background: var(--feature);
+  color: #fff;
+}
+
+.message strong {
+  font-size: var(--type-xl);
+  font-weight: 640;
+  letter-spacing: -0.028em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.message span {
+  max-width: 44ch;
+  opacity: 0.86;
+}
+
+.editing {
+  min-width: 0;
+}
+
+@media (max-width: 719px) {
+  .free {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-block: 14px;
+  }
+
+  .free .rank {
+    font-size: 24px;
+  }
+}
+
+@media (min-width: 720px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card[data-first='true'],
+  .message {
+    grid-column: 1 / -1;
+  }
+
+  .editing:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1040px) {
+  .cards {
+    grid-template-columns: minmax(0, 1.36fr) repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .card,
+  .free,
+  .message {
+    min-height: 216px;
+  }
+
+  .card[data-first='true'],
+  .editing:first-child,
+  .message {
+    grid-column: auto;
+  }
+}
+
+.card[data-first='true'] .title {
+  font-size: clamp(24px, 2.1vw, var(--type-xl));
+  letter-spacing: -0.028em;
+  line-height: 1.14;
+}

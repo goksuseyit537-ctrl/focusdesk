@@ -1,0 +1,243 @@
+.review {
+  display: grid;
+  gap: 18px;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.week,
+.year {
+  min-width: 0;
+  padding: 24px 26px;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.week {
+  display: flex;
+  flex-direction: column;
+}
+
+.sum {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: var(--type-s);
+}
+
+.chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-top: 18px;
+}
+
+.chart ol {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  min-height: 208px;
+}
+
+/* Tagesziel, gemessen in der Höhe der Säulen ohne die Zeile mit den Wochentagen. */
+.chart ol::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(26px + (100% - 26px) * var(--goal));
+  border-top: 2px dashed color-mix(in oklab, var(--ink) 34%, transparent);
+  z-index: 1;
+}
+
+.chart li {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 26px;
+}
+
+.column {
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--sunken) 55%, transparent);
+}
+
+.bar {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--focus) 48%, var(--surface));
+  transition: height 700ms var(--ease);
+}
+
+.bar[data-reached='true'] {
+  background: var(--focus);
+}
+
+.bar b {
+  position: absolute;
+  top: 6px;
+  z-index: 2;
+  width: 100%;
+  font-size: var(--type-xs);
+  font-weight: 680;
+  text-align: center;
+}
+
+.bar[data-reached='true'] b {
+  color: var(--on-focus);
+}
+
+.bar[data-low='true'] b {
+  top: auto;
+  bottom: calc(100% + 2px);
+  color: inherit;
+}
+
+.weekday {
+  align-self: end;
+  color: var(--muted);
+  font-size: var(--type-xs);
+  text-align: center;
+}
+
+.chart [data-today='true'] .weekday {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.legend,
+.scale {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--type-xs);
+}
+
+.legend {
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.legend i {
+  width: 22px;
+  border-top: 2px dashed color-mix(in oklab, var(--ink) 40%, transparent);
+}
+
+.grid {
+  display: grid;
+  gap: 12px;
+}
+
+/* Schmale Fenster zeigen die letzten Wochen, ältere verschwinden links. */
+.weeks {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+  overflow: hidden;
+  padding-top: 6px;
+  mask-image: linear-gradient(90deg, transparent, #000 36px);
+}
+
+.column7 {
+  display: grid;
+  flex: 1 0 13px;
+  align-content: start;
+  gap: 3px;
+  max-width: 17px;
+}
+
+.month {
+  height: 20px;
+  width: 0;
+  color: var(--muted);
+  font-size: var(--type-xs);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.column7 i,
+.scale i {
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: var(--sunken);
+}
+
+.scale {
+  gap: 4px;
+}
+
+.scale i {
+  width: 13px;
+}
+
+.scale i:first-of-type {
+  margin-left: 6px;
+}
+
+.scale i:last-of-type {
+  margin-right: 6px;
+}
+
+.grid i[data-level='1'] {
+  background: color-mix(in oklab, var(--focus) 26%, var(--surface));
+}
+
+.grid i[data-level='2'] {
+  background: color-mix(in oklab, var(--focus) 48%, var(--surface));
+}
+
+.grid i[data-level='3'] {
+  background: color-mix(in oklab, var(--focus) 72%, var(--surface));
+}
+
+.grid i[data-level='4'] {
+  background: var(--focus);
+}
+
+.habits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.habits dt {
+  color: var(--muted);
+  font-size: var(--type-xs);
+}
+
+.habits dd {
+  font-size: var(--type-m);
+  font-weight: 640;
+  letter-spacing: -0.015em;
+}
+
+@media (min-width: 720px) {
+  .habits {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1040px) {
+  .panels {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+
+  /* Hier passt das ganze Jahr nebeneinander. */
+  .weeks {
+    mask-image: none;
+  }
+
+  .column7 {
+    flex-basis: 0;
+    min-width: 0;
+  }
+}

@@ -1,0 +1,202 @@
+.dialog {
+  width: min(580px, calc(100vw - 24px));
+  max-height: min(860px, calc(100dvh - 24px));
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 50%);
+  overscroll-behavior: contain;
+}
+
+.dialog[open] {
+  animation: enter 280ms var(--ease);
+}
+
+.dialog::backdrop {
+  background: var(--overlay);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+.content {
+  display: grid;
+  gap: 24px;
+  padding: clamp(20px, 4vw, 32px);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -6px -10px -6px 0;
+}
+
+.head h2 {
+  font-size: 26px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field > span,
+.minutes legend {
+  font-weight: 640;
+}
+
+.field > :is(input, select),
+.minutes input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--sunken);
+}
+
+.field > input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.minutes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.minutes legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.minutes label {
+  display: grid;
+  gap: 4px;
+}
+
+.minutes label span {
+  color: var(--muted);
+  font-size: var(--type-xs);
+}
+
+.switches {
+  display: grid;
+  gap: 16px;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.check input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border-radius: 13px;
+  background: color-mix(in oklab, var(--ink) 46%, var(--surface));
+  cursor: pointer;
+  transition: background-color 200ms;
+}
+
+.check input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: translate 220ms var(--ease);
+}
+
+.check input:checked {
+  background: var(--rest);
+}
+
+.check input:checked::after {
+  translate: 18px 0;
+}
+
+.check small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--type-xs);
+}
+
+/* Ohne Tastatur gibt es nichts zu kürzen. */
+@media (hover: none) and (pointer: coarse) {
+  .check[data-setting='shortcuts'] {
+    display: none;
+  }
+}
+
+.hint {
+  color: var(--muted);
+  font-size: var(--type-s);
+}
+
+.data {
+  display: grid;
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.data p {
+  color: var(--muted);
+  font-size: var(--type-s);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.confirm {
+  display: grid;
+  gap: 12px;
+}
+
+.confirm p {
+  color: var(--ink);
+  font-size: var(--type-s);
+  font-weight: 560;
+}
+
+.data .error {
+  color: var(--focus-text);
+  font-weight: 560;
+}
+
+@media (max-width: 480px) {
+  .minutes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .buttons > * {
+    flex: 1 1 100%;
+  }
+}

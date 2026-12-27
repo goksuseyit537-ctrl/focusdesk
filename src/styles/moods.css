@@ -1,0 +1,145 @@
+/*
+ * Himmel und Landschaft, von oben nach unten: Himmel (sky), Bergketten von fern nach nah (range),
+ * Dunst am Fuß der Berge und das Wasser, das in den Seitengrund übergeht.
+ * "feature" ist die Fläche der wichtigsten Aufgabe und stammt aus derselben Landschaft.
+ * Gesetzt wird die Stimmung an der Wurzel. Die Auswahl in den Einstellungen setzt sie zusätzlich je Feld.
+ */
+[data-mood='morning'] {
+  --sky-1: #a7cfe2;
+  --sky-2: #dce9df;
+  --sky-3: #fdd6b1;
+  --disc: #ff7d45;
+  --glow: #ffbd8e;
+  --range-1: #b6cac7;
+  --range-2: #88abab;
+  --range-3: #508182;
+  --range-4: #1e4d50;
+  --mist: #f9e2ca;
+  --water: #f4dfca;
+  --cloud: #fff3e6;
+  --stars: 0;
+  --feature: #1b484b;
+}
+
+[data-mood='day'] {
+  --sky-1: #86c6e6;
+  --sky-2: #c9e5ea;
+  --sky-3: #f8f1d4;
+  --disc: #ffb32c;
+  --glow: #ffe39b;
+  --range-1: #b1d1d6;
+  --range-2: #79adb0;
+  --range-3: #43827c;
+  --range-4: #16514b;
+  --mist: #ecf2e2;
+  --water: #d5e9e6;
+  --cloud: #fff;
+  --stars: 0;
+  --feature: #144b46;
+}
+
+[data-mood='evening'] {
+  --sky-1: #a5b0e1;
+  --sky-2: #e9b5c4;
+  --sky-3: #ffcf99;
+  --disc: #ee4a2a;
+  --glow: #ff9f6c;
+  --range-1: #cfa8bb;
+  --range-2: #9c7da5;
+  --range-3: #61568a;
+  --range-4: #2d2e5a;
+  --mist: #fcd2af;
+  --water: #f5cbb3;
+  --cloud: #ffe3d2;
+  --stars: 0;
+  --feature: #2f305d;
+}
+
+[data-mood='night'] {
+  --sky-1: #8f9fd3;
+  --sky-2: #bdb8e0;
+  --sky-3: #eccfd6;
+  --disc: #fffaf0;
+  --glow: #fff;
+  --range-1: #b3b0d3;
+  --range-2: #858bb9;
+  --range-3: #525c91;
+  --range-4: #263263;
+  --mist: #ddd0e1;
+  --water: #d3cde4;
+  --cloud: #ece6f7;
+  --stars: 0.75;
+  --feature: #293568;
+}
+
+[data-theme='dark'][data-mood='morning'],
+[data-theme='dark'] [data-mood='morning'] {
+  --sky-1: #0c1424;
+  --sky-2: #223551;
+  --sky-3: #b9705f;
+  --disc: #ffb890;
+  --glow: #f0906e;
+  --range-1: #494863;
+  --range-2: #323b55;
+  --range-3: #1e293e;
+  --range-4: #0b1420;
+  --mist: #6c505e;
+  --water: #54465a;
+  --cloud: #96788a;
+  --stars: 0.7;
+  --feature: #2b3a56;
+}
+
+[data-theme='dark'][data-mood='day'],
+[data-theme='dark'] [data-mood='day'] {
+  --sky-1: #071516;
+  --sky-2: #0f3638;
+  --sky-3: #3f6d5c;
+  --disc: #ffd58a;
+  --glow: #b3965a;
+  --range-1: #284d4a;
+  --range-2: #1c403f;
+  --range-3: #112a2b;
+  --range-4: #071617;
+  --mist: #365a4d;
+  --water: #24463f;
+  --cloud: #6f9a88;
+  --stars: 0.35;
+  --feature: #1a4342;
+}
+
+[data-theme='dark'][data-mood='evening'],
+[data-theme='dark'] [data-mood='evening'] {
+  --sky-1: #0d1124;
+  --sky-2: #38234a;
+  --sky-3: #c9573d;
+  --disc: #ff6b45;
+  --glow: #ff7d4d;
+  --range-1: #51304c;
+  --range-2: #372545;
+  --range-3: #211b36;
+  --range-4: #0f1020;
+  --mist: #6f3a46;
+  --water: #5e3144;
+  --cloud: #a05a5c;
+  --stars: 0.9;
+  --feature: #3b284b;
+}
+
+[data-theme='dark'][data-mood='night'],
+[data-theme='dark'] [data-mood='night'] {
+  --sky-1: #070e17;
+  --sky-2: #0f2338;
+  --sky-3: #31526e;
+  --disc: #f5ecd2;
+  --glow: #89aac9;
+  --range-1: #24405a;
+  --range-2: #182f45;
+  --range-3: #102132;
+  --range-4: #07121c;
+  --mist: #2b4a65;
+  --water: #1b3349;
+  --cloud: #4c6b86;
+  --stars: 1;
+  --feature: #1c3a56;
+}

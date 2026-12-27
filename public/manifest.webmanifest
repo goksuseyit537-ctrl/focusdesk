@@ -1,0 +1,17 @@
+{
+  "name": "FocusDesk",
+  "short_name": "FocusDesk",
+  "description": "Aufgaben, Fokus-Timer und Tagesnotizen auf einer Seite. Ohne Konto, auch ohne Netz.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#38234a",
+  "theme_color": "#38234a",
+  "categories": ["productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
