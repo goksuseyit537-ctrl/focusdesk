@@ -1,0 +1,42 @@
+import { useEffect } from 'react'
+import { useToast } from '../../components/toast'
+import { playChime } from '../../lib/chime'
+import { useAppData, useStore } from '../../state/context'
+import { MODE_LABEL } from './modes'
+
+/** Browser drosseln Tabs im Hintergrund auf einen Takt pro Minute. Älteres wird nicht mehr laut gemeldet. */
+const LATE_MS = 90_000
+
+/** Beendet eine Runde zur richtigen Zeit, auch wenn die Seite währenddessen neu geladen wurde. */
+export function useTimerEngine(): void {
+  const store = useStore()
+  const toast = useToast()
+  const { status, endsAt } = useAppData().timer
+
+  useEffect(() => {
+    if (status !== 'running' || endsAt === null) return
+
+    const check = () => {
+      const now = Date.now()
+      if (now < endsAt) return
+      const { timer, settings } = store.getData()
+      store.dispatch({ type: 'timer/finish', now })
+
+      const text = timer.mode === 'focus' ? 'Fokusrunde geschafft. Zeit für eine Pause.' : 'Die Pause ist vorbei.'
+      toast({ text })
+      if (now - endsAt > LATE_MS) return
+      if (settings.sound) playChime()
+      if (document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          new Notification(`FocusDesk: ${MODE_LABEL[timer.mode]}`, { body: text })
+        } catch {
+          // Chrome auf Android erlaubt das nur über einen Service Worker. Der Hinweis in der Seite reicht dann.
+        }
+      }
+    }
+
+    check()
+    const interval = setInterval(check, 500)
+    return () => clearInterval(interval)
+  }, [status, endsAt, store, toast])
+}

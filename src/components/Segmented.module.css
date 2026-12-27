@@ -1,0 +1,59 @@
+.group {
+  display: flex;
+  min-width: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--sunken);
+}
+
+.group:disabled {
+  opacity: 0.6;
+}
+
+.option {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+
+.group:disabled .option {
+  cursor: not-allowed;
+}
+
+.option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.option span {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-s);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 580;
+  white-space: nowrap;
+  transition: background-color 150ms, color 150ms;
+}
+
+.option:hover span {
+  color: var(--ink);
+}
+
+.option input:checked + span {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.option input:focus-visible + span {
+  outline: 2px solid var(--focus-text);
+  outline-offset: 1px;
+}

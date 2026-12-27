@@ -1,0 +1,7 @@
+.warning {
+  padding: 14px 18px;
+  border-radius: var(--radius-m);
+  background: var(--focus);
+  color: var(--on-fill);
+  font-weight: 560;
+}

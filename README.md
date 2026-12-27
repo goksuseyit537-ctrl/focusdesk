@@ -1,59 +1,75 @@
 # FocusDesk
 
-**Dein persönliches Dashboard für Aufgaben, Fokus und tägliche Notizen.**
+Aufgaben, Fokus-Timer und Tagesnotizen auf einer Seite. FocusDesk läuft im Browser, braucht kein Konto und speichert alles nur auf deinem Gerät.
 
-FocusDesk hilft dir, deinen Tag bewusst zu planen: Behalte Aufgaben im Blick, wähle deine drei wichtigsten Prioritäten und arbeite mit einem integrierten Fokus-Timer.
+**[FocusDesk öffnen](https://goksuseyit537-ctrl.github.io/focusdesk/)** · [Code auf GitHub](https://github.com/goksuseyit537-ctrl/focusdesk)
 
-## Features
+[![Prüfen und veröffentlichen](https://github.com/goksuseyit537-ctrl/focusdesk/actions/workflows/deploy.yml/badge.svg)](https://github.com/goksuseyit537-ctrl/focusdesk/actions/workflows/deploy.yml)
 
-- **Tagesübersicht:** offene und erledigte Aufgaben, Fokus-Sessions und Fortschritt.
-- **Aufgabenverwaltung:** Aufgaben hinzufügen, priorisieren, abhaken und entfernen.
-- **Top 3 Fokus:** hefte bis zu drei wichtige Aufgaben an deinen Tagesfokus.
-- **Pomodoro-Timer:** 25 Minuten Fokus, 5 Minuten Kurzpause und 15 Minuten Langpause.
-- **Daily Notes:** Gedanken und Ideen direkt im Dashboard festhalten.
-- **Dark & Light Mode:** wähle die passende Arbeitsumgebung.
-- **Responsive:** nutzbar auf Desktop, Tablet und Smartphone.
-- **Privat by default:** Aufgaben und Notizen bleiben lokal im Browser (LocalStorage); es gibt kein Backend.
+![FocusDesk am Computer, helles Design, mit Beispieldaten](docs/desktop.png)
 
-## Live-Demo
+<img src="docs/handy.png" width="300" alt="FocusDesk am Handy, dunkles Design, mit Beispieldaten">
 
-Nach erfolgreichem GitHub-Pages-Deployment ist die Anwendung hier erreichbar:
+## Funktionen
 
-https://goksuseyit537-ctrl.github.io/focusdesk/
+- **Begrüßung und Datum**, auf Wunsch mit deinem Namen
+- **Aufgaben** anlegen, bearbeiten, abhaken und löschen, mit Priorität und Fälligkeit. Abhaken und Löschen lassen sich rückgängig machen.
+- **Sortieren** nach Priorität, Fälligkeit oder Alter
+- **Die drei wichtigsten Aufgaben** stehen groß oben. FocusDesk wählt sie nach Priorität und Fälligkeit, mit der Nadel legst du sie selbst fest.
+- **Pomodoro-Timer** mit Start, Pause und Zurücksetzen. Nach vier Runden kommt die lange Pause. Die Zeit läuft weiter, wenn du die Seite neu lädst.
+- **Tagesnotizen**, die beim Tippen gespeichert werden. Mit den Pfeilen blätterst du zu früheren Tagen.
+- **Fortschritt**: Fokusminuten gegen dein Tagesziel, erledigte Aufgaben, Serie und die letzten sieben Tage
+- **Helles und dunkles Design**, von selbst passend zum Gerät oder fest eingestellt
+- **Sicherung** als Datei speichern und wieder laden, auch auf einem anderen Gerät
+
+## Gut zu wissen
+
+- Die Daten liegen im `localStorage` des Browsers. Wer die Browserdaten löscht, löscht auch FocusDesk. Es gibt keinen Abgleich zwischen Geräten, dafür ist die Sicherung da.
+- Der Ton am Ende einer Runde kommt nur, wenn der Tab offen ist. Im Hintergrund darf der Browser ihn bis zu einer Minute verzögern. War der Tab zu, zählt die Runde trotzdem.
+- Benachrichtigungen funktionieren am Computer. Chrome auf Android lässt sie für Webseiten dieser Art nicht zu.
+
+## Technik
+
+[React 19](https://react.dev), [TypeScript](https://www.typescriptlang.org) und [Vite](https://vite.dev), gestaltet mit CSS-Modulen. Symbole von [Lucide](https://lucide.dev), Schrift [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), beides wird mit ausgeliefert. Getestet mit [Vitest](https://vitest.dev), [Testing Library](https://testing-library.com) und [Playwright](https://playwright.dev).
+
+```
+src/
+  state/       Daten, Reducer, Auswertungen, Speichern und Laden
+  features/    Aufgaben, Timer, Notizen, Fortschritt, Einstellungen, Rahmen
+  components/  Knöpfe, Auswahl, Hinweise
+  lib/         Datum, Uhr, Ton
+  styles/      Farben, Radien, Grundregeln
+e2e/           Tests im echten Browser
+```
 
 ## Lokal starten
 
-Es ist kein Build-Schritt und keine Installation erforderlich.
+Du brauchst [Node.js](https://nodejs.org) ab Version 22.
 
-1. Repository klonen:
-   ```bash
-   git clone https://github.com/goksuseyit537-ctrl/focusdesk.git
-   cd focusdesk
-   ```
-2. `index.html` im Browser öffnen oder einen lokalen Webserver starten:
-   ```bash
-   python -m http.server 8000
-   ```
-3. Öffne http://localhost:8000.
+```bash
+git clone https://github.com/goksuseyit537-ctrl/focusdesk.git
+cd focusdesk
+npm install
+npm run dev
+```
 
-## Deployment
+Danach öffnest du <http://localhost:5173/focusdesk/>.
 
-Jeder Push auf `main` startet automatisch den Workflow unter `.github/workflows/deploy.yml`.
+| Befehl | Was er macht |
+| --- | --- |
+| `npm run dev` | Entwicklungsserver mit sofortiger Aktualisierung |
+| `npm run build` | prüft die Typen und baut die fertige Seite nach `dist` |
+| `npm run preview` | zeigt den fertigen Build lokal |
+| `npm run lint` | ESLint |
+| `npm test` | Tests für Logik und Oberfläche |
+| `npm run test:e2e` | Tests im Browser gegen den fertigen Build, vorher einmal `npx playwright install chromium` |
 
-Der Workflow prüft die JavaScript-Syntax, erstellt das statische Veröffentlichungsartefakt und deployt es zu GitHub Pages.
+Mit `BASE_URL=https://goksuseyit537-ctrl.github.io/focusdesk/ npm run test:e2e` laufen dieselben Browsertests gegen die veröffentlichte Seite.
 
-## Daten & Datenschutz
+## Ändern und veröffentlichen
 
-FocusDesk speichert Aufgaben, Timer-Einstellungen, Theme und Notizen in der LocalStorage des verwendeten Browsers. Es werden keine Daten an einen eigenen Server übertragen. Beim Löschen der Browserdaten können lokale Inhalte verloren gehen. Verwende deshalb einen eigenen Export/Backup, bevor du den Browser zurücksetzt.
+1. Änderung machen und mit `npm run lint`, `npm test` und `npm run build` prüfen.
+2. Committen und auf `main` pushen.
+3. GitHub Actions prüft alles noch einmal und veröffentlicht die Seite. Schlägt ein Test fehl, bleibt die alte Version online.
 
-## Tech-Stack
-
-- HTML
-- CSS
-- Vanilla JavaScript
-- Browser LocalStorage
-- GitHub Actions & GitHub Pages
-
----
-
-Made with focus. ✦
+Den Stand siehst du unter [Actions](https://github.com/goksuseyit537-ctrl/focusdesk/actions). Heißt das Repository einmal anders, muss der Pfad in `vite.config.ts` mitgeändert werden.

@@ -1,0 +1,160 @@
+.timer {
+  --fill: var(--focus);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 88px;
+}
+
+.timer[data-mode='short'],
+.timer[data-mode='long'] {
+  --fill: var(--rest);
+}
+
+.vessel {
+  position: relative;
+  display: grid;
+  height: clamp(200px, 22vw, 270px);
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--sunken);
+  container-type: inline-size;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  background: var(--fill);
+  color: var(--on-fill);
+  clip-path: inset(var(--gone) 0 0);
+  transition: clip-path 250ms linear, background-color 250ms;
+}
+
+.digits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: min(32cqi, 168px);
+  font-weight: 640;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.digits span {
+  width: 0.6em;
+  text-align: center;
+}
+
+.digits span[data-colon='true'] {
+  width: 0.28em;
+  translate: 0 -0.06em;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+}
+
+.toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 58px;
+  border-radius: var(--radius-m);
+  background: var(--ink);
+  color: var(--ground);
+  font-size: 18px;
+  font-weight: 640;
+  transition: background-color 150ms;
+}
+
+.toggle:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--ground));
+}
+
+.toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.controls .reset {
+  width: 58px;
+  height: 58px;
+  border-radius: var(--radius-m);
+  background: var(--sunken);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 18px;
+  padding-inline: 6px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.task {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.task select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--ink);
+  font-weight: 560;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.task select:hover {
+  background: var(--hover);
+}
+
+.task option {
+  background: var(--surface);
+}
+
+.rounds {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  white-space: nowrap;
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+}
+
+.dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sunken);
+}
+
+.dots i[data-full='true'] {
+  background: var(--focus);
+}

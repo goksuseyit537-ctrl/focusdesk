@@ -1,0 +1,146 @@
+.dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(820px, calc(100dvh - 24px));
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: var(--overlay);
+}
+
+.content {
+  display: grid;
+  gap: 22px;
+  padding: clamp(20px, 4vw, 32px);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -6px -10px -6px 0;
+}
+
+.head h2 {
+  font-size: 26px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field > span,
+.minutes legend {
+  font-weight: 600;
+}
+
+.field > input,
+.minutes input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--sunken);
+}
+
+.field > input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.minutes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.minutes legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.minutes label {
+  display: grid;
+  gap: 4px;
+}
+
+.minutes label span {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--rest);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.data {
+  display: grid;
+  gap: 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.data p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.confirm {
+  display: grid;
+  gap: 12px;
+}
+
+.confirm p {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 560;
+}
+
+.data .error {
+  color: var(--focus-text);
+  font-weight: 560;
+}
+
+@media (max-width: 480px) {
+  .minutes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .buttons > * {
+    flex: 1 1 100%;
+  }
+}

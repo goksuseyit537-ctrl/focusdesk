@@ -1,0 +1,58 @@
+.region {
+  position: fixed;
+  inset: auto 16px calc(16px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 560px;
+  padding: 6px 6px 6px 18px;
+  border-radius: var(--radius-m);
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 540;
+  pointer-events: auto;
+  animation: rise 200ms ease-out;
+}
+
+.action,
+.close {
+  min-height: 44px;
+  border-radius: var(--radius-s);
+}
+
+.action {
+  margin-left: 10px;
+  padding: 0 14px;
+  font-weight: 680;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}
+
+.action:hover,
+.close:hover {
+  background: color-mix(in srgb, var(--ground) 16%, transparent);
+}
+
+.toast :focus-visible {
+  outline-color: var(--ground);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

@@ -1,0 +1,40 @@
+:root {
+  --font: 'Hanken Grotesk Variable', system-ui, sans-serif;
+
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 28px;
+
+  /* Tomatenrot steht nur für Fokus und "wichtig", Grün nur für Pause und "erledigt". */
+  --focus: #cc3a22;
+  --rest: #1f6b59;
+  --on-fill: #fff;
+
+  --ground: #e8ece9;
+  --surface: #f8faf8;
+  --sunken: #dbe2dd;
+  --ink: #16211c;
+  --muted: #4f5d56;
+  --line: #cbd4ce;
+  --focus-text: #b02c16;
+  --rest-text: #1a5f4f;
+  --hover: rgb(22 33 28 / 7%);
+  --shadow: 0 1px 2px rgb(22 33 28 / 5%), 0 12px 32px -18px rgb(22 33 28 / 22%);
+  --overlay: rgb(22 33 28 / 45%);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --ground: #0f1412;
+  --surface: #19201d;
+  --sunken: #27312c;
+  --ink: #e9efeb;
+  --muted: #a1afa8;
+  --line: #2e3934;
+  --focus-text: #ff9179;
+  --rest-text: #7bd0b9;
+  --hover: rgb(233 239 235 / 9%);
+  --shadow: none;
+  --overlay: rgb(0 0 0 / 62%);
+  color-scheme: dark;
+}
