@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useToast } from '../../components/toast'
-import { playChime } from '../../lib/audio'
+import { playExplosion } from '../../lib/audio'
 import { createId } from '../../lib/id'
 import { notify } from '../../lib/notify'
 import { announce, isProgram, showProgress } from '../../lib/program'
@@ -30,7 +30,7 @@ export function useTimerEngine(): void {
       const text = timer.mode === 'focus' ? 'Fokusrunde geschafft. Zeit für eine Pause.' : 'Die Pause ist vorbei.'
       toast({ text })
       if (now - endsAt > LATE_MS) return
-      if (settings.sound) playChime()
+      if (settings.sound) playExplosion()
       if (isProgram) announce(text)
       else if (document.hidden) notify(`FocusDesk: ${MODE_LABEL[timer.mode]}`, text)
       if (settings.autoStart) store.dispatch({ type: 'timer/start', now, sessionId: createId() })
