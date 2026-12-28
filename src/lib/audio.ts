@@ -8,20 +8,48 @@ export function prepareAudio(): AudioContext | null {
   return context
 }
 
-/** Zwei weiche Töne am Ende einer Runde. */
-export function playChime(): void {
+/** Ein kurzer, synthetischer Explosions-Akzent am Ende einer Runde. Die Lautstärke bleibt begrenzt. */
+export function playExplosion(): void {
   if (!context) return
+
   const start = context.currentTime
-  for (const [index, frequency] of [659.25, 880].entries()) {
-    const at = start + index * 0.22
-    const oscillator = context.createOscillator()
-    const gain = context.createGain()
-    oscillator.frequency.value = frequency
-    gain.gain.setValueAtTime(0.0001, at)
-    gain.gain.exponentialRampToValueAtTime(0.25, at + 0.02)
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.9)
-    oscillator.connect(gain).connect(context.destination)
-    oscillator.start(at)
-    oscillator.stop(at + 1)
+  const duration = 1.35
+  const frameCount = Math.floor(context.sampleRate * duration)
+  const buffer = context.createBuffer(1, frameCount, context.sampleRate)
+  const samples = buffer.getChannelData(0)
+
+  // Gefiltertes Rauschen erzeugt den kurzen Knall und das ausklingende Rumpeln.
+  for (let index = 0; index < frameCount; index += 1) {
+    const fade = Math.pow(1 - index / frameCount, 2.4)
+    samples[index] = (Math.random() * 2 - 1) * fade
   }
+
+  const noise = context.createBufferSource()
+  noise.buffer = buffer
+  const filter = context.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.setValueAtTime(1500, start)
+  filter.frequency.exponentialRampToValueAtTime(100, start + duration)
+
+  const noiseGain = context.createGain()
+  noiseGain.gain.setValueAtTime(0.0001, start)
+  noiseGain.gain.exponentialRampToValueAtTime(0.18, start + 0.025)
+  noiseGain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+  noise.connect(filter).connect(noiseGain).connect(context.destination)
+  noise.start(start)
+  noise.stop(start + duration)
+
+  // Ein tiefer, schnell abfallender Sinuston gibt dem Effekt seinen Bass.
+  const bass = context.createOscillator()
+  bass.type = 'sine'
+  bass.frequency.setValueAtTime(105, start)
+  bass.frequency.exponentialRampToValueAtTime(42, start + 0.55)
+
+  const bassGain = context.createGain()
+  bassGain.gain.setValueAtTime(0.0001, start)
+  bassGain.gain.exponentialRampToValueAtTime(0.22, start + 0.018)
+  bassGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.72)
+  bass.connect(bassGain).connect(context.destination)
+  bass.start(start)
+  bass.stop(start + 0.72)
 }
